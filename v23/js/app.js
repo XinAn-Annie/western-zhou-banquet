@@ -386,7 +386,9 @@ const LIGHT_GAIN = {
   // v21: 0.52 -> 0.38 together with the 0.30 ambient lift (which also reaches
   // the entrance), keeping the spawn frame at mean 0.194 vs Eevee 0.186 /
   // Cycles 0.190.
-  '聚光': 0.38,
+  // v23: entrance gallery fill raised only on its authored z=45.05 panel.
+  // +42% panel intensity, ~14% brighter entrance view, negligible hall-2 spill.
+  '聚光': 0.54,
   // v21: the visitor asked for halls 2 and 4 to sit darker.
   // Hall 2 (figure standees, z 12-33): 面光.003 + 面光 are the two 600 W
   //   panels directly over it, but 面光.001 (over the sand-table room, z 7.5)
