@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>西周饮食答题 · 900×1200 竖版（四题连答）</title>
+
+  <style>
+    
+    /* ============================================================
+       西周饮食答题 · 900×1200 竖版（3:4 设计画布）
+       ★ 与宴会记忆 / 抽卡 / 邀请函统一：--u 基准单位随视口等比缩放，
+         内部排版锁定；宋体中文 + Georgia 英文，2px 金边，无投影。
+       ★ 透明底：html/body 不写背景，可叠加到 3D 场景；单独打开显示浏览器底色。
+       ★ 四题连答；6 项 3列2行、4 项 2列2行；结果弹窗双语。
+       ============================================================ */
+    :root {
+      --u: min(0.111111vw, 0.083333vh);   /* 设计基准单位：随视口实时等比缩放 */
+      --glass:        rgba(21, 17, 14, 0.80);
+      --glass-deep:   rgba(21, 17, 14, 0.90);
+      --glass-soft:   rgba(21, 17, 14, 0.66);
+      --glass-lit:    rgba(78, 61, 26, 0.88);
+      --gold-line:    #e8c86f;
+      --gold-hair:    rgba(240, 206, 116, 0.52);
+      --gold:         #f6dc8c;
+      --gold-lit:     #fff0b8;
+      --gold-glow:    rgba(246, 220, 140, 0.42);
+      --white:        #ffffff;
+      --text-zh:      #fbf3de;
+      --text-muted:   #f0e8d0;
+      --success:      #a7f0bd;
+      --error:        #ff9a92;
+      --font-serif: "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --font-en:    Georgia, "Times New Roman", serif;
+      --radius:     calc(12 * var(--u));
+      --radius-sm:  calc(6 * var(--u));
+      --radius-lg:  calc(16 * var(--u));
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%; margin: 0;
+      background: transparent;
+      background-color: transparent;
+    }
+    body {
+      color: var(--white);
+      font-family: var(--font-serif);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+    .viewport {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .stage {
+      position: relative;
+      width: calc(900 * var(--u));
+      height: calc(1200 * var(--u));
+      flex: 0 0 auto;
+      pointer-events: auto;
+    }
+    /* 主体 720×960，与其余页面一致；四题连答内容竖版排列 */
+    .feast-quiz {
+      position: absolute;
+      top: calc(120 * var(--u));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(720 * var(--u));
+      height: calc(960 * var(--u));
+      z-index: 10;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      gap: calc(14 * var(--u));
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* ---------- 标题长条悬浮牌 ---------- */
+    .quiz-header {
+      position: relative;
+      flex: 0 0 auto;
+      width: 100%;
+      padding: calc(16 * var(--u)) calc(20 * var(--u));
+      text-align: center;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+      backdrop-filter: blur(calc(10 * var(--u)));
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius);
+    }
+    .quiz-header::before {
+      content: ""; position: absolute;
+      inset: calc(6 * var(--u));
+      border: calc(1 * var(--u)) solid var(--gold-hair);
+      border-radius: calc(8 * var(--u));
+      pointer-events: none;
+    }
+    .header-top {
+      position: relative;
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: calc(16 * var(--u)); margin-bottom: calc(8 * var(--u));
+    }
+    .eyebrow {
+      margin: 0; font-family: var(--font-en);
+      font-size: calc(13 * var(--u));
+      letter-spacing: calc(6 * var(--u)); color: var(--gold);
+      text-shadow: 0 0 calc(10 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.9);
+    }
+    .quiz-progress {
+      flex: 0 0 auto;
+      font-size: calc(13 * var(--u));
+      letter-spacing: calc(1.5 * var(--u)); color: var(--gold);
+      white-space: nowrap;
+      text-shadow: 0 0 calc(10 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.9);
+    }
+    .quiz-title {
+      position: relative; margin: 0 auto; width: 100%;
+      font-family: var(--font-serif);
+      font-size: calc(29 * var(--u)); font-weight: 700;
+      line-height: 1.4; letter-spacing: calc(3 * var(--u));
+      color: var(--white);
+      text-shadow: 0 0 calc(16 * var(--u)) rgba(255,236,190,.30), 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.95);
+    }
+    .quiz-subtitle {
+      position: relative; margin: calc(9 * var(--u)) 0 0;
+      font-family: var(--font-en);
+      font-size: calc(16 * var(--u)); line-height: 1.5;
+      letter-spacing: calc(2 * var(--u)); color: var(--text-muted);
+      text-shadow: 0 0 calc(12 * var(--u)) rgba(255,236,190,.24), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    /* ---------- 竖版网格：6 项 3列2行；4 项 2列2行 ---------- */
+    .relic-grid {
+      flex: 1 1 auto;
+      display: grid; align-content: center;
+      gap: calc(14 * var(--u));
+      width: 100%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .relic-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .relic-grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    /* ---------- 青铜铭文牌 ---------- */
+    .relic {
+      position: relative;
+      padding: calc(12 * var(--u));
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+      backdrop-filter: blur(calc(10 * var(--u)));
+      cursor: pointer; user-select: none; -webkit-user-select: none;
+      transition: background-color .25s ease, border-color .25s ease, transform .12s ease;
+    }
+    .relic::before {
+      content: ""; position: absolute;
+      inset: calc(6 * var(--u));
+      border: calc(1 * var(--u)) solid var(--gold-hair);
+      border-radius: calc(8 * var(--u));
+      pointer-events: none; z-index: 1;
+    }
+    .relic.is-selected {
+      border-color: transparent;
+      background: var(--glass-lit);
+    }
+    .relic.is-selected::after {
+      content: ""; position: absolute;
+      inset: calc(-2 * var(--u));
+      border-radius: var(--radius);
+      padding: calc(2 * var(--u));
+      background: conic-gradient(from var(--flow-angle, 0deg),
+        var(--gold-line) 0deg, var(--gold-lit) 60deg, var(--gold-line) 130deg,
+        var(--gold) 200deg, var(--gold-lit) 265deg, var(--gold-line) 330deg, var(--gold-line) 360deg);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+      animation: gold-flow 2.6s linear infinite;
+      pointer-events: none; z-index: 3;
+    }
+    @property --flow-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    @keyframes gold-flow { from { --flow-angle: 0deg; } to { --flow-angle: 360deg; } }
+    .relic:active { transform: scale(0.985); }
+    .relic.is-locked { pointer-events: none; }
+    /* ---------- 图片区 4:3 ---------- */
+    .relic-image-wrap {
+      position: relative; width: 100%; aspect-ratio: 4 / 3;
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius-sm);
+      background: rgba(8, 8, 8, 0.35);
+      overflow: hidden;
+    }
+    .relic-img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; display: none;
+    }
+    .relic-placeholder {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: calc(6 * var(--u));
+      background: repeating-linear-gradient(45deg,
+        rgba(21,17,14,.78), rgba(21,17,14,.78) calc(9 * var(--u)),
+        rgba(26,21,16,.78) calc(9 * var(--u)), rgba(26,21,16,.78) calc(18 * var(--u)));
+    }
+    .placeholder-mark {
+      font-size: calc(22 * var(--u)); color: var(--gold-line); line-height: 1;
+      text-shadow: 0 0 calc(10 * var(--u)) var(--gold-glow);
+    }
+    .placeholder-text {
+      font-size: calc(12 * var(--u)); letter-spacing: calc(2 * var(--u)); color: #ffffff;
+      text-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.95);
+    }
+    .relic-img, .relic-placeholder {
+      filter: brightness(0.62) saturate(0.85);
+      transform: scale(1);
+      transition: filter .28s ease, transform .32s ease;
+    }
+    .relic.is-selected .relic-img, .relic.is-selected .relic-placeholder {
+      filter: none; transform: scale(1.06);
+    }
+    /* ---------- 文字区：中文小字 + 英文大字 ---------- */
+    .relic-label {
+      position: relative; display: flex; flex-direction: column;
+      align-items: center; gap: calc(3 * var(--u));
+      padding-top: calc(10 * var(--u)); text-align: center;
+    }
+    .relic-zh {
+      font-size: calc(15 * var(--u)); letter-spacing: calc(3 * var(--u)); color: var(--text-zh);
+      text-shadow: 0 0 calc(10 * var(--u)) rgba(255,236,190,.28), 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.95);
+    }
+    .relic-en {
+      font-size: calc(21 * var(--u)); font-weight: 700;
+      letter-spacing: calc(1 * var(--u)); line-height: 1.25; color: #ffffff;
+      text-shadow: 0 0 calc(12 * var(--u)) rgba(255,255,255,.28), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    /* ---------- 底部操作区 ---------- */
+    .quiz-footer { position: relative; flex: 0 0 auto; width: 100%; text-align: center; }
+    .serve-btn {
+      display: block; width: calc(520 * var(--u)); min-height: calc(72 * var(--u));
+      margin: 0 auto;
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+      backdrop-filter: blur(calc(10 * var(--u)));
+      color: var(--gold);
+      font-size: calc(26 * var(--u)); font-weight: 700; letter-spacing: calc(4 * var(--u));
+      font-family: var(--font-serif); cursor: pointer;
+      text-shadow: 0 0 calc(14 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.9);
+      transition: opacity .2s ease, transform .12s ease, border-color .2s ease;
+    }
+    .serve-btn span {
+      display: block; margin-top: calc(5 * var(--u));
+      font-family: var(--font-en);
+      font-size: calc(16 * var(--u)); font-weight: 400; letter-spacing: calc(2 * var(--u));
+      color: var(--gold); opacity: .95;
+    }
+    .serve-btn #serveBtnMain { font-weight: 600; }
+    .serve-btn:active { transform: scale(0.99); }
+    .serve-btn:disabled { opacity: .5; cursor: default; }
+    .touch-hint {
+      position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      margin-top: calc(12 * var(--u)); white-space: nowrap;
+      padding: calc(9 * var(--u)) calc(18 * var(--u));
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius);
+      background: var(--glass-soft);
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+      backdrop-filter: blur(calc(10 * var(--u)));
+      font-size: calc(14 * var(--u)); font-family: var(--font-serif);
+      letter-spacing: calc(1 * var(--u)); color: var(--text-zh);
+      text-shadow: 0 0 calc(10 * var(--u)) rgba(255,236,190,.3), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+      animation: breathe 2.4s ease-in-out infinite; transition: opacity .3s ease;
+    }
+    @keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+    .touch-hint.is-hidden { opacity: 0; animation: none; pointer-events: none; }
+    /* ---------- 结果弹窗 ---------- */
+    .result-modal {
+      position: absolute; inset: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: center;
+      padding: calc(20 * var(--u));
+      background: transparent;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity .3s ease, visibility .3s ease;
+    }
+    .result-modal.is-open { opacity: 1; visibility: visible; pointer-events: auto; }
+    .result-card {
+      width: calc(660 * var(--u));
+      padding: calc(30 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u));
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius-lg);
+      background: var(--glass-deep);
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+      backdrop-filter: blur(calc(10 * var(--u)));
+      text-align: center;
+      transform: translateY(calc(16 * var(--u))) scale(0.98);
+      transition: transform .3s ease;
+    }
+    .result-modal.is-open .result-card { transform: translateY(0) scale(1); }
+    .modal-kicker {
+      margin: 0 0 calc(14 * var(--u)); font-family: var(--font-en);
+      font-size: calc(13 * var(--u)); letter-spacing: calc(5 * var(--u)); color: var(--gold);
+      text-shadow: 0 0 calc(10 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.9);
+    }
+    .modal-title {
+      margin: 0; font-family: var(--font-serif);
+      font-size: calc(30 * var(--u)); font-weight: 700; letter-spacing: calc(4 * var(--u));
+      text-shadow: 0 calc(2 * var(--u)) calc(12 * var(--u)) rgba(0,0,0,.95);
+    }
+    .modal-title.is-error-text { color: var(--error); text-shadow: 0 0 calc(20 * var(--u)) rgba(255,154,146,.32), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.9); }
+    .modal-title.is-success-text, .modal-title.is-final-text { color: var(--success); text-shadow: 0 0 calc(20 * var(--u)) rgba(167,240,189,.32), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.9); }
+    .modal-title-en {
+      margin: calc(6 * var(--u)) 0 0; font-family: var(--font-en);
+      font-size: calc(18 * var(--u)); letter-spacing: calc(2 * var(--u)); color: var(--text-muted);
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .modal-title-en.is-success-text, .modal-title-en.is-final-text {
+      color: var(--success); text-shadow: 0 0 calc(20 * var(--u)) rgba(167,240,189,.32), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.9);
+    }
+    .modal-zh, .modal-en {
+      margin: calc(18 * var(--u)) auto 0; max-width: calc(600 * var(--u));
+      line-height: 1.9; letter-spacing: calc(0.5 * var(--u));
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .modal-zh {
+      font-size: calc(19 * var(--u)); color: var(--text-zh);
+      text-shadow: 0 0 calc(12 * var(--u)) rgba(255,236,190,.22), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .modal-en {
+      margin-top: calc(10 * var(--u)); font-size: calc(19 * var(--u)); color: #ffffff;
+      text-shadow: 0 0 calc(12 * var(--u)) rgba(255,255,255,.22), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .modal-refocus {
+      margin: calc(22 * var(--u)) auto 0; max-width: calc(600 * var(--u));
+      padding-top: calc(14 * var(--u)); border-top: calc(1 * var(--u)) solid var(--gold-hair);
+      font-size: calc(15 * var(--u)); letter-spacing: calc(1 * var(--u)); line-height: 1.7; color: var(--gold);
+      text-shadow: 0 0 calc(10 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .modal-refocus-en {
+      margin: calc(4 * var(--u)) auto 0; max-width: calc(600 * var(--u));
+      font-family: var(--font-en);
+      font-size: calc(14 * var(--u)); letter-spacing: calc(1 * var(--u)); color: var(--gold);
+      text-shadow: 0 0 calc(10 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .modal-tap-tip {
+      margin: calc(24 * var(--u)) 0 0;
+      font-size: calc(15 * var(--u)); letter-spacing: calc(2 * var(--u)); color: rgba(255,255,255,.62);
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+    /* ---------- 减少动效偏好 ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .touch-hint, .modal-tap-tip { opacity: 1 !important; animation: none !important; }
+      .relic:active, .serve-btn:active, .result-card { transform: none !important; }
+      .relic.is-selected::after { animation: none !important; --flow-angle: 0deg !important; }
+      .relic.is-selected .relic-img, .relic.is-selected .relic-placeholder { transform: none !important; }
+      .quiz-header, .serve-btn, .result-card { background: rgba(21,17,14,.94) !important; }
+      .relic { background: var(--glass) !important; }
+      .relic.is-selected { background: var(--glass-lit) !important; }
+    }
+
+  </style>
+</head>
+
+<body>
+  <!--
+    整合提示（Three.js / 玻璃展柜）：
+    1) ★ 本文件为【纯透明 900×1200 竖版·青铜描边整合版】：html/body 与主容器均为
+       background:transparent，且已移除测试背景层，可直接嵌入 Three.js / 视频背景之上。
+       （单独用浏览器打开时显示为浏览器默认白底，放入 3D 场景后由场景提供背景。）
+    2) .feast-quiz 是 position:absolute; inset:0; z-index:10，
+       放在 canvas（z-index:0）之后即可覆盖全屏；内容在 900×1200 竖版画布内居中。
+    3) 若需让 3D 场景继续接收拖拽，可给外层包裹元素设 pointer-events:none，
+       并保留 .feast-quiz / .relic / .serve-btn / .result-modal 的 auto。
+    4) 触控相关：全局 touch-action:manipulation 已消除 300ms 延迟。
+    5) 结果弹窗无实体按钮：显示后延迟 500ms 才允许"轻触任意位置关闭"，
+       防止观众刚松开手指就被误判为关闭。
+    6) 四题连答流程：答对轻触 → 下一题；答错轻触 → 保留选择改本题；
+       最后一题答对轻触 → "宴席结束"，再轻触 → 从第 1 题重新开始。
+    7) ★ 本次视觉改动：
+       - 投影/发散全部去除：所有 box-shadow（外发光 + 投影 + 内阴影）移除，
+         方框只靠金色实体描边立形；文字柔光 text-shadow 保留（暗环境可读）。
+       - 所有方框边框加粗到 2px 并统一金色（--gold-line #e8c86f）。
+       - "呈上佳肴"中英文改金色并放大；全页字体统一宋体衬线 + Georgia，
+         与最上面标题牌一致，不再混用无衬线。
+       - 选中态：移除朱红角标与钩，改为整个方框提亮（--glass-lit 暖金底）
+         + 边缘金色流光（conic-gradient 沿边框旋转），图片仍全亮并放大 6%。
+       - 图片比例 4:3；竖版：6 项 3 列 × 2 行，4 项 2 列 × 2 行。
+    8) 规范对齐：配色取自展览现场（帷幔朱红 / 射灯金 / 纹章米白 / 正向绿）；
+       字体收敛为 2 套（宋体衬线中文 + Georgia 英文）；
+       支持 prefers-reduced-motion（关闭时流光定格为静态金边、选中仍提亮）；
+       呼吸 2.4s≈0.4Hz（≤2Hz 光敏阈值）。
+    9) 公共设备出口：本模块作为 3D 场景的覆盖层，退出/Home 由宿主场景提供；
+       若单独部署，请在宿主层加常驻的返回入口（规范六、无障碍要求）。
+  -->
+
+
+  <div class="viewport">
+    <div class="stage">
+      <div class="feast-quiz" id="feastQuiz">
+
+    <!-- 标题长条悬浮牌：置于正上方，独立成牌，不铺满全屏
+         ★ 眉题、中文题干、英文题干、题号进度均由 JS 按当前题目动态填充 -->
+    <header class="quiz-header">
+      <div class="header-top">
+        <p class="eyebrow">WESTERN ZHOU · TASTE OF HISTORY</p>
+        <span class="quiz-progress" id="quizProgress"></span>
+      </div>
+      <h1 class="quiz-title" id="quizTitle"></h1>
+      <p class="quiz-subtitle" id="quizSubtitle"></p>
+    </header>
+
+    <!-- 选项铭文牌由 JS 根据当前题目的 options 数组动态生成 -->
+    <main class="relic-grid cols-3" id="relicGrid" role="group" aria-label="食材选项"></main>
+
+    <footer class="quiz-footer">
+      <button class="serve-btn" id="serveBtn" type="button">
+        <span id="serveBtnMain">呈上佳肴</span>
+        <span id="serveBtnSub">Serve the Feast</span>
+      </button>
+
+      <!-- 首次触控提示：绝对定位悬浮在按钮下方空白处 -->
+      <div class="touch-hint" id="touchHint">👆 Touch to select all correct options (触摸选出所有正确选项)</div>
+    </footer>
+
+    <!-- ===== 结果弹窗：答对/答错/结束共用，双语，内部无任何实体按钮 ===== -->
+    <div class="result-modal" id="resultModal" aria-hidden="true">
+      <div class="result-card" id="resultCard" role="alertdialog" aria-modal="true"
+           aria-labelledby="modalTitle" aria-describedby="modalZh">
+        <p class="modal-kicker" id="modalKicker"></p>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <p class="modal-title-en" id="modalTitleEn"></p>
+        <p class="modal-zh" id="modalZh"></p>
+        <p class="modal-en" id="modalEn"></p>
+        <!-- 规范 4.2：解释原因后把视线引回文物 -->
+        <p class="modal-refocus" id="modalRefocusZh"></p>
+        <p class="modal-refocus-en" id="modalRefocusEn"></p>
+        <p class="modal-tap-tip">轻触任意位置继续 · Tap anywhere to continue</p>
+      </div>
+    </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+         questions 数组 —— 这就是"题库"，以后加题只改这里！
+         --------------------------------------------------------
+         每题字段说明：
+           title    : 中文题干（必填）
+           subtitle : 英文题干（必填，面向外国观众）
+           options  : 选项数组，每项 { id, zh, en, img, correct }
+                      id      —— 本题内唯一即可
+                      zh / en —— 中文 / 英文名称（英文放大显示）
+                      img     —— 图片路径；图片不存在会自动显示占位框
+                                  👇 替换真实图片就改这里 👇
+                      correct —— true = 正确答案；false = 干扰项
+           errorZh / errorEn     : 答错时的双语解析（必填）
+           successZh / successEn : 答对时的双语提示（可选，不写用 TEXT 默认）
+         ★ 往数组末尾追加一个对象，就是第 5 题、第 6 题……
+           进度、选项数、列数、校验、下一题都会自动适配。
+         ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★ */
+      var questions = [
+        /* ---------- 题目 1：可能出现的食材（6 项）---------- */
+        {
+          title: '请选出在西周可能出现的食材',
+          subtitle: 'Select the ingredients available in the Western Zhou period',
+          options: [
+            { id: 'millet',   zh: '黍米',   en: 'Millet',         img: './images/millet.webp',   correct: true  },  // 👈 黍米图片路径
+            { id: 'beef',     zh: '牛肉',   en: 'Beef',           img: './images/beef.webp',     correct: true  },  // 👈 牛肉图片路径
+            { id: 'maize',    zh: '玉米',   en: 'Maize',          img: './images/maize.webp',    correct: false },  // 👈 玉米图片路径
+            { id: 'mutton',   zh: '羊肉',   en: 'Mutton',         img: './images/mutton.webp',   correct: true  },  // 👈 羊肉图片路径
+            { id: 'chilli',   zh: '辣椒',   en: 'Chilli peppers', img: './images/chilli.webp',   correct: false },  // 👈 辣椒图片路径
+            { id: 'potatoes', zh: '马铃薯', en: 'Potatoes',       img: './images/potatoes.webp', correct: false }   // 👈 马铃薯图片路径
+          ],
+          errorZh: '有些食材尚未来到这个时代。黍米、牛肉与羊肉在西周饮食环境中已有相应依据。玉米、辣椒与马铃薯则原产美洲，在远晚于西周的时期才传入中国。',
+          errorEn: 'Some ingredients are ahead of their time! Millet, beef and mutton were already enjoyed in the Western Zhou. Maize, chilli peppers and potatoes originated in the Americas and only reached China much later.',
+          successZh: '黍米、牛肉与羊肉，皆为西周饮食环境中可得之物。所择无误，佳肴齐备。',
+          successEn: 'Millet, beef and mutton were all available in the Western Zhou diet. Every choice is correct — well done.'
+        },
+
+        /* ---------- 题目 2：周代贵族可食用的肉类（4 项）---------- */
+        {
+          title: '周王宴请诸侯，膳夫端上了以下肉类，哪几种是周代贵族真实可以吃到的？',
+          subtitle: 'Which meats could Zhou nobles actually eat at a royal banquet?',
+          options: [
+            { id: 'pork',       zh: '猪肉',         en: 'Pork',             img: './images/pork.webp',         correct: true  },  // 👈 猪肉图片路径
+            { id: 'chicken',    zh: '鸡肉',         en: 'Chicken',          img: './images/chicken.webp',      correct: true  },  // 👈 鸡肉图片路径
+            { id: 'tomatoBeef', zh: '西红柿炖牛腩', en: 'Tomato Beef Stew',  img: './images/tomato-beef.webp', correct: false },  // 👈 西红柿炖牛腩图片路径
+            { id: 'mutton2',    zh: '羊肉',         en: 'Mutton',           img: './images/mutton.webp',       correct: true  }   // 👈 羊肉图片路径（与题 1 共用）
+          ],
+          errorZh: '西红柿原产美洲，周代人不可能见到。而猪、鸡、羊在周代已经是非常成熟的祭祀和食用肉类。',
+          errorEn: 'Tomatoes originated in the Americas and were unknown in the Zhou dynasty. Pigs, chickens and sheep, however, were already well-established sacrificial and food animals in Zhou times.',
+          successZh: '猪、鸡、羊皆为周代贵族可食之肉。所择无误。',
+          successEn: 'Pork, chicken and mutton were all within reach of Zhou nobles. Every choice is correct.'
+        },
+
+        /* ---------- 题目 3：原产中国的作物（4 项）---------- */
+        {
+          title: '宴席上的主食和蔬菜，下列哪些是当时原产于中国的？',
+          subtitle: 'Which of these staples and vegetables are native to China?',
+          options: [
+            { id: 'millet3',  zh: '粟',   en: 'Millet',          img: './images/foxtail-millet.webp',   correct: true  },  // 👈 粟图片路径
+            { id: 'soybean',  zh: '大豆', en: 'Soybean',         img: './images/soybean.webp',          correct: true  },  // 👈 大豆图片路径
+            { id: 'cucumber', zh: '黄瓜', en: 'Cucumber',        img: './images/cucumber.webp',         correct: false },  // 👈 黄瓜图片路径
+            { id: 'cabbage',  zh: '白菜', en: 'Chinese Cabbage', img: './images/chinese-cabbage.webp',  correct: true  }   // 👈 白菜图片路径
+          ],
+          errorZh: '黄瓜原产于印度，大约在汉代才通过丝绸之路传入中国。粟、菽（大豆）和葑（白菜）都是地道的中国本土作物。',
+          errorEn: 'Cucumbers originated in India and reached China only around the Han dynasty via the Silk Road. Millet, soybeans and Chinese cabbage, however, are all native Chinese crops.',
+          successZh: '粟、大豆与白菜皆为本土作物。所择无误。',
+          successEn: 'Millet, soybeans and Chinese cabbage are all native to China. Every choice is correct.'
+        },
+
+        /* ---------- 题目 4：饮品与烹饪方式（4 项，仅 1 个正确）---------- */
+        {
+          title: '关于周代宴席的饮品和烹饪方式，以下说法正确的有？',
+          subtitle: 'Which statements about drinks and cooking in the Zhou era are correct?',
+          options: [
+            { id: 'liquor',    zh: '可以喝到高度白酒', en: 'High-proof liquor', img: './images/liquor.webp',      correct: false },  // 👈 高度白酒图片路径
+            { id: 'stirfry',   zh: '可以吃到炒菜',     en: 'Stir-fry',          img: './images/stir-fry.webp',   correct: false },  // 👈 炒菜图片路径
+            { id: 'tea',       zh: '可以喝到茶',       en: 'Tea',               img: './images/tea.webp',        correct: false },  // 👈 茶图片路径
+            { id: 'meatpaste', zh: '可以吃到肉酱',     en: 'Meat paste',        img: './images/meat-paste.webp', correct: true  }   // 👈 肉酱图片路径
+          ],
+          errorZh: '周代没有蒸馏技术，只有度数极低的米酒；铁锅未普及，尚无法炒菜；茶作为普及饮品是唐宋以后的事。而当时将肉剁碎发酵制成的"醢（hǎi）"是极其珍贵的调料。',
+          errorEn: 'The Zhou had no distillation technology — only very low-alcohol rice wine. Iron woks were not yet common, so stir-frying was impossible, and tea only became a widespread drink in the Tang and Song dynasties. Yet fermented minced meat known as "hai" was an extremely precious condiment at the time.',
+          successZh: '周代可食发酵肉酱"醢"。所择无误。',
+          successEn: 'Fermented meat paste was indeed available in the Zhou era. Every choice is correct.'
+        }
+      ];
+
+      /* ---------- 全局文案配置（双语） ---------- */
+      var TEXT = {
+        submitZh: '呈上佳肴',
+        submitEn: 'Serve the Feast',
+
+        /* 答错的通用标题（解析内容取当前题的 errorZh / errorEn） */
+        errorKicker:  '释读 · READING',
+        errorTitleZh: '尚有未识之味',
+        errorTitleEn: 'Some Ingredients Are Out of Time',
+
+        /* 答对的兜底标题（各题有自己的 successZh / successEn 时优先用题内文案） */
+        successKicker:  '礼成 · WELL DONE',
+        successTitleZh: '嘉肴齐备',
+        successTitleEn: 'A Feast Well Chosen',
+
+        /* 最后一题答对：宴席结束 */
+        finalKicker:  '礼成 · THE FEAST CONCLUDES',
+        finalTitleZh: '宴席结束',
+        finalTitleEn: 'The Feast Concludes',
+        finalZh: questions.length + ' 题皆对，西周宴礼尽在掌握。感谢参与，愿再会于鼎簋之间。',
+        finalEn: 'All ' + questions.length + ' questions answered correctly. You have mastered the rites of the Western Zhou feast. Thank you for joining us.',
+
+        /* 规范 4.2：结果反馈解释原因后，把视线引回柜中实物 */
+        refocusZh: '再看一眼柜中的实物，印证今日所选。',
+        refocusEn: 'Now take another look at the artefact in the case.'
+      };
+
+      /* ---------- DOM 引用 ---------- */
+      var grid         = document.getElementById('relicGrid');
+      var serveBtn     = document.getElementById('serveBtn');
+      var serveMain    = document.getElementById('serveBtnMain');
+      var serveSub     = document.getElementById('serveBtnSub');
+      var touchHint    = document.getElementById('touchHint');
+      var progressEl   = document.getElementById('quizProgress');
+      var titleEl      = document.getElementById('quizTitle');
+      var subtitleEl   = document.getElementById('quizSubtitle');
+      var resultModal  = document.getElementById('resultModal');
+      var resultCard   = document.getElementById('resultCard');
+      var modalKicker  = document.getElementById('modalKicker');
+      var modalTitle   = document.getElementById('modalTitle');
+      var modalTitleEn = document.getElementById('modalTitleEn');
+      var modalZh      = document.getElementById('modalZh');
+      var modalEn      = document.getElementById('modalEn');
+      var refocusZhEl  = document.getElementById('modalRefocusZh');
+      var refocusEnEl  = document.getElementById('modalRefocusEn');
+
+      /* ---------- 状态 ---------- */
+      var currentIndex  = 0;       // 当前题号（0 起算）
+      var selected      = [];      // 本题选中的 id
+      var locked        = false;   // 提交后锁定选项
+      var lastTap       = 0;       // 防误触：点击时间戳
+      var modalReady    = false;   // 弹窗"轻触关闭"是否已激活（弹出后 500ms 才 true）
+      var modalAction   = null;    // 关闭弹窗后动作：'error' / 'success' / 'final'
+      var modalReadyTimer = null;
+
+      /**
+       * 防误触闸门：350ms 内的连续点击一律忽略。
+       * 隔着玻璃触控时手掌/衣袖容易连触，这个冷却窗口能挡掉绝大多数误操作。
+       */
+      function guarded(action) {
+        var now = Date.now();
+        if (now - lastTap < 350) return false;
+        lastTap = now;
+        action();
+        return true;
+      }
+
+      /** 取当前题对象 */
+      function currentQuestion() { return questions[currentIndex]; }
+
+      /** 统一显隐图片与占位框 */
+      function showRealImage(img, holder) {
+        img.style.display = 'block';
+        holder.style.display = 'none';
+      }
+      function showPlaceholder(img, holder) {
+        img.style.display = 'none';
+        holder.style.display = 'flex';
+      }
+
+      /**
+       * 渲染指定序号的题目：
+       * 填标题/英文/进度 → 按选项数设置横版列数 → 生成铭文牌 → 复位选择与按钮。
+       */
+      function renderQuestion(index) {
+        currentIndex = index;
+        var q = questions[index];
+        selected = [];
+        locked = false;
+
+        /* 标题牌：中文题干 / 英文题干 / 双语进度 */
+        titleEl.textContent = q.title;
+        subtitleEl.textContent = q.subtitle || '';
+        var no = String(index + 1).padStart(2, '0');
+        var total = String(questions.length).padStart(2, '0');
+        progressEl.textContent = '第 ' + (index + 1) + ' / ' + questions.length + ' 题 · Q' + no + '/' + total;
+
+        /* 竖版：6 项 3 列 × 2 行（cols-3），4 项 2 列 × 2 行（cols-4） */
+        grid.className = 'relic-grid ' + (q.options.length > 4 ? 'cols-3' : 'cols-4');
+
+        /* 按钮文案：最后一题仍显示"呈上佳肴"，保持操作一致 */
+        serveMain.textContent = TEXT.submitZh;
+        serveSub.textContent = TEXT.submitEn;
+        serveBtn.disabled = false;
+
+        buildRelics(q.options);
+      }
+
+      /** 按选项数组生成青铜铭文牌 */
+      function buildRelics(options) {
+        grid.innerHTML = '';
+
+        options.forEach(function (item) {
+          var relic = document.createElement('div');
+          relic.className = 'relic';
+          relic.dataset.id = item.id;
+          relic.setAttribute('role', 'checkbox');
+          relic.setAttribute('aria-checked', 'false');
+          relic.setAttribute('tabindex', '0');
+
+          /* （原右上角朱红角标已按需求移除，选中改用整框提亮 + 金色流光） */
+
+          /* 图片区（4:3） */
+          var imageWrap = document.createElement('div');
+          imageWrap.className = 'relic-image-wrap';
+
+          var img = document.createElement('img');
+          img.className = 'relic-img';
+          img.alt = item.en;
+
+          var holder = document.createElement('div');
+          holder.className = 'relic-placeholder';
+          var mark = document.createElement('span');
+          mark.className = 'placeholder-mark';
+          mark.textContent = '◇';
+          var text = document.createElement('span');
+          text.className = 'placeholder-text';
+          text.textContent = 'Image Placeholder';
+          holder.appendChild(mark);
+          holder.appendChild(text);
+
+          /* 先绑定事件再赋 src，避免图片加载失败时错过 onerror */
+          showPlaceholder(img, holder);
+          img.onload = function () { showRealImage(img, holder); };
+          img.onerror = function () { showPlaceholder(img, holder); };
+          img.src = item.img;
+          if (img.complete && img.naturalWidth > 0) showRealImage(img, holder);  // 缓存秒加载兼容
+
+          imageWrap.appendChild(img);
+          imageWrap.appendChild(holder);
+
+          /* 文字区：中文小字 + 英文大字 */
+          var label = document.createElement('div');
+          label.className = 'relic-label';
+          var zh = document.createElement('span');
+          zh.className = 'relic-zh';
+          zh.textContent = item.zh;
+          var en = document.createElement('span');
+          en.className = 'relic-en';
+          en.textContent = item.en;
+          label.appendChild(zh);
+          label.appendChild(en);
+
+          relic.appendChild(imageWrap);
+          relic.appendChild(label);
+
+          /* 点击 / 键盘切换选中态；首次点击后隐藏呼吸提示 */
+          relic.addEventListener('click', function () {
+            guarded(function () { toggleRelic(relic, item.id); });
+          });
+          relic.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              guarded(function () { toggleRelic(relic, item.id); });
+            }
+          });
+
+          grid.appendChild(relic);
+        });
+      }
+
+      /** 选中 / 取消选中 */
+      function toggleRelic(relic, id) {
+        if (locked) return;
+
+        var pos = selected.indexOf(id);
+        var isSelected;
+        if (pos !== -1) {
+          selected.splice(pos, 1);
+          isSelected = false;
+        } else {
+          selected.push(id);
+          isSelected = true;
+        }
+
+        relic.classList.toggle('is-selected', isSelected);
+        relic.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+
+        if (!touchHint.classList.contains('is-hidden')) {
+          touchHint.classList.add('is-hidden');
+        }
+      }
+
+      /** 校验当前题：每个选项的"是否被选中"都必须与 correct 一致 */
+      function isAllCorrect() {
+        var q = currentQuestion();
+        var correctCount = q.options.filter(function (o) { return o.correct; }).length;
+        if (selected.length !== correctCount) return false;
+        return selected.every(function (id) {
+          var op = q.options.filter(function (o) { return o.id === id; })[0];
+          return op && op.correct;
+        });
+      }
+
+      /** 提交：锁定选项，按结果类型弹出双语卡片 */
+      function submitQuiz() {
+        var q = currentQuestion();
+        var allRight = isAllCorrect();
+        var hasNext = currentIndex < questions.length - 1;
+
+        /* 结果态锁定选项（弹窗遮罩本身也会拦截点击，双保险） */
+        Array.prototype.forEach.call(grid.querySelectorAll('.relic'), function (relic) {
+          relic.classList.add('is-locked');
+          relic.setAttribute('aria-disabled', 'true');
+        });
+        locked = true;
+
+        if (!allRight) {
+          openResult('error');                       // 答错：解析，轻触后改本题
+        } else if (hasNext) {
+          openResult('success');                     // 答对且非末题：轻触后下一题
+        } else {
+          openResult('final');                       // 末题答对：宴席结束
+        }
+      }
+
+      /**
+       * 打开双语结果弹窗（kind: 'error' | 'success' | 'final'）
+       * ★ 关键：弹出后延迟 500ms 才允许全局轻触关闭，避免刚松手就误关。
+       */
+      function openResult(kind) {
+        var q = currentQuestion();
+
+        if (kind === 'error') {
+          modalKicker.textContent   = TEXT.errorKicker;
+          modalTitle.textContent    = TEXT.errorTitleZh;
+          modalTitle.className      = 'modal-title is-error-text';
+          modalTitleEn.textContent  = TEXT.errorTitleEn;
+          modalTitleEn.className    = 'modal-title-en';
+          modalZh.textContent       = q.errorZh;
+          modalEn.textContent       = q.errorEn;
+          resultCard.className      = 'result-card is-error';
+        } else if (kind === 'final') {
+          modalKicker.textContent   = TEXT.finalKicker;
+          modalTitle.textContent    = TEXT.finalTitleZh;
+          modalTitle.className      = 'modal-title is-final-text';
+          modalTitleEn.textContent  = TEXT.finalTitleEn;
+          modalTitleEn.className    = 'modal-title-en is-final-text';   /* 英文与"宴席结束"同为绿 */
+          modalZh.textContent       = TEXT.finalZh;
+          modalEn.textContent       = TEXT.finalEn;
+          resultCard.className      = 'result-card is-final';
+        } else {
+          modalKicker.textContent   = TEXT.successKicker;
+          modalTitle.textContent    = TEXT.successTitleZh;
+          modalTitle.className      = 'modal-title is-success-text';
+          modalTitleEn.textContent  = TEXT.successTitleEn;
+          modalTitleEn.className    = 'modal-title-en is-success-text';   /* 英文与"嘉肴齐备"同为绿 */
+          modalZh.textContent       = q.successZh || '所择无误，佳肴齐备。';
+          modalEn.textContent       = q.successEn || 'Every choice is correct — well done.';
+          resultCard.className      = 'result-card is-success';
+        }
+
+        /* 规范 4.2：解释原因后，用一行双语短句把视线引回柜中实物 */
+        refocusZhEl.textContent = TEXT.refocusZh;
+        refocusEnEl.textContent = TEXT.refocusEn;
+
+        modalAction = kind;
+        resultModal.classList.add('is-open');
+        resultModal.setAttribute('aria-hidden', 'false');
+
+        /* 500ms 防误触：期间点击一律不关闭 */
+        modalReady = false;
+        window.clearTimeout(modalReadyTimer);
+        modalReadyTimer = window.setTimeout(function () {
+          modalReady = true;
+        }, 500);
+      }
+
+      /** 关闭结果弹窗 */
+      function closeResult() {
+        resultModal.classList.remove('is-open');
+        resultModal.setAttribute('aria-hidden', 'true');
+        modalReady = false;
+        window.clearTimeout(modalReadyTimer);
+      }
+
+      /** 答错后：保留选中项，仅解锁，方便修改后再次提交本题 */
+      function enableEdit() {
+        locked = false;
+        Array.prototype.forEach.call(grid.querySelectorAll('.relic'), function (relic) {
+          relic.classList.remove('is-locked');
+          relic.removeAttribute('aria-disabled');
+        });
+        /* selected 与 .is-selected 保持不变 */
+      }
+
+      /** 全部重开：回到第 1 题，并让首次触控提示重新出现 */
+      function restartAll() {
+        touchHint.classList.remove('is-hidden');
+        renderQuestion(0);
+      }
+
+      /* ---------- 主按钮：提交（过 350ms 防误触闸门） ---------- */
+      serveBtn.addEventListener('click', function () {
+        guarded(function () {
+          if (!locked) submitQuiz();
+        });
+      });
+
+      /* ---------- 全局"轻触任意位置继续" ----------
+         弹窗打开且已过 500ms 冷却后，点击屏幕任意位置关闭弹窗，再按类型分流：
+         error   → 保留选择、解锁改本题
+         success → 渲染下一题
+         final   → 从第 1 题重新开始 */
+      document.addEventListener('click', function () {
+        if (!resultModal.classList.contains('is-open')) return;
+        if (!modalReady) return;                   // 500ms 内忽略，防刚松手误关
+        var act = modalAction;
+        closeResult();
+        modalAction = null;
+
+        if (act === 'error') {
+          enableEdit();
+        } else if (act === 'success') {
+          renderQuestion(currentIndex + 1);        // 下一题
+        } else if (act === 'final') {
+          restartAll();                            // 宴席结束 → 重新挑战
+        }
+      });
+
+      /* ---------- 初始化：渲染第 1 题 ---------- */
+      renderQuestion(0);
+    })();
+  </script>
+</body>
+</html>

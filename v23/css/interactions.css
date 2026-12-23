@@ -1,0 +1,66 @@
+
+#museum-hotspots { position:fixed; inset:0; z-index:14; pointer-events:none; }
+.museum-pin { position:absolute; transform:translate(-50%,-50%); border:0; padding:0; background:none; color:#fff2cf; font: 13px/1.35 "Microsoft YaHei",sans-serif; pointer-events:auto; cursor:pointer; display:flex; align-items:center; gap:7px; white-space:nowrap; }
+.museum-pin[hidden], #museum-dialog[hidden] { display:none !important; }
+.museum-pin .dot { width:21px;height:21px;border:2px solid #f1d18a;border-radius:50%;display:grid;place-items:center;background:#8d2319;box-shadow:0 0 0 4px #8d23194a,0 2px 9px #000a;}
+.museum-pin .dot:after { content:''; width:6px;height:6px;background:#f9dfa2;border-radius:50%; }
+.museum-pin .label { padding:5px 9px;background:rgba(28,18,13,.88);border:1px solid #b8995566;border-radius:3px;text-shadow:0 1px 2px #000; }
+.museum-pin:hover .dot,.museum-pin:focus-visible .dot { box-shadow:0 0 0 5px #f1d18a55,0 2px 9px #000; }
+#museum-dialog { position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(12,8,5,.65); }
+#museum-dialog.exhibit { background:rgba(12,8,5,.20); }
+.museum-panel { position:relative; width:min(76vw,calc((100dvh - 72px)*.75),670px); height:min(calc(76vw / .75),calc(100dvh - 72px),893px); background:rgba(15,11,8,.66); border:1px solid #d6b46d88;box-shadow:0 12px 48px #0008; }
+#museum-dialog.exhibit .museum-panel {background:rgba(26,20,15,.35);position:relative; width:min(48vw,calc((100dvh - 100px)*.75),455px);height:min(calc(48vw / .75),calc(100dvh - 100px),607px);}
+.museum-panel iframe { width:100%;height:100%;border:0;display:block;background:transparent; }
+.museum-toolbar {position:absolute;top:-38px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f5e4bb;font:14px/1.2 "Microsoft YaHei",sans-serif;}
+.museum-close {cursor:pointer;border:1px solid #dbc17e80;background:#211811;color:#f8eac9;border-radius:4px;padding:7px 12px;font:inherit;}
+.museum-close:hover,.museum-close:focus-visible {background:#513b22;}
+#museum-status {position:fixed;right:18px;bottom:18px;z-index:13;color:#e7d8b1;background:#251a13bb;border:1px solid #b9985266;border-radius:4px;padding:7px 11px;font:12px "Microsoft YaHei",sans-serif;pointer-events:none;}
+@media (max-width:600px){.museum-panel,#museum-dialog.exhibit .museum-panel{width:min(94vw,calc((100dvh - 80px)*.75));height:min(calc(94vw / .75),calc(100dvh - 80px));} .museum-pin .label{font-size:11px; padding:4px 6px;} #museum-status{bottom:8px;right:8px;}}
+
+/* Keep the invitation's dot centered on the rites official's hands; label extends right. */
+.museum-pin[data-interaction='invitation'] .label { position:absolute; left:calc(100% + 7px); }
+
+/* v23: invitation artwork floats directly over the real hall; no boxed modal. */
+#museum-dialog.invitation{background:linear-gradient(90deg,rgba(15,10,8,.56),rgba(28,15,11,.83));backdrop-filter:blur(1.5px)}
+#museum-dialog.invitation .museum-panel{width:min(92vw,1060px);height:min(86dvh,840px);border:0;background:transparent;box-shadow:none}
+#museum-dialog.invitation .museum-toolbar{top:0;left:auto;right:0;z-index:2;justify-content:flex-end}
+#museum-dialog.invitation #museum-title{display:none}
+#museum-dialog.invitation .museum-close{background:transparent;border:0;color:#ead6b5;padding:9px 4px;font-family:"Songti SC","SimSun",serif;letter-spacing:.1em}
+#museum-dialog.invitation .museum-close:hover{color:#fff5de;background:transparent}
+@media(max-width:590px) and (orientation:portrait){#museum-dialog.invitation .museum-panel{width:96vw;height:90dvh}#museum-dialog.invitation .museum-toolbar{right:6px;top:-10px}}
+
+#museum-dialog.invitation iframe{color-scheme:light;background:transparent}
+
+/* English is a quiet second line, not a second hotspot. */
+.museum-pin .label>small,.museum-close>small,#museum-status span{display:block;font:10px/1.35 Georgia,serif;color:#e1cda8;margin-top:2px;letter-spacing:.015em}
+.museum-close>small{text-align:right}
+#museum-dialog.invitation .museum-close {font-size:14px;text-align:right}
+
+/* v23 horizontal invitation: full canvas with the live hall behind it */
+#museum-dialog.invitation{background:radial-gradient(ellipse at 48% 46%,rgba(15,9,5,.31),rgba(12,7,5,.75));backdrop-filter:blur(1.5px)}
+#museum-dialog.invitation .museum-panel{width:86vw;height:88dvh;max-width:none;max-height:none;overflow:hidden}@media(max-width:620px) and (orientation:portrait){#museum-dialog.invitation .museum-panel{width:96vw;height:90dvh}}
+#museum-dialog.invitation .museum-toolbar{display:none}
+/* v23: a single visual language for the entire exhibition's interactive layers.
+   Each experience has its own composition; the frame is kept deliberately quiet. */
+#museum-dialog:not(.exhibit):not(.invitation){background:radial-gradient(ellipse at 46% 45%,rgba(17,10,6,.37),rgba(12,7,5,.82));backdrop-filter:blur(2px)}
+#museum-dialog:not(.exhibit):not(.invitation) .museum-panel{width:94vw;height:90dvh;max-width:1800px;max-height:none;background:transparent;border:0;box-shadow:none}
+#museum-dialog:not(.invitation) .museum-toolbar{top:-38px;left:auto;right:2px;z-index:4;justify-content:flex-end;pointer-events:none}
+#museum-dialog:not(.invitation) #museum-title{display:none}
+#museum-dialog:not(.invitation) .museum-close{position:relative;pointer-events:auto;border:0;border-radius:0;color:#eadac0;background:#763427;min-width:121px;min-height:33px;padding:4px 18px;font:14px/1.1 "Songti SC","STSong","SimSun",serif;letter-spacing:.07em;clip-path:polygon(5px 0,calc(100% - 5px) 0,calc(100% - 5px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 5px) calc(100% - 4px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 4px),0 calc(100% - 4px),0 4px,5px 4px);box-shadow:inset 0 0 0 1px #e6bf8e91,inset 0 0 0 4px #a06b44a8;transition:background .2s,filter .2s}
+#museum-dialog:not(.invitation) .museum-close small{font:10px/1.2 Georgia,serif;text-align:center;margin:2px 0 0;color:#eadac0;letter-spacing:.02em}
+#museum-dialog:not(.invitation) .museum-close:hover,#museum-dialog:not(.invitation) .museum-close:focus-visible{background:#a44830;filter:brightness(1.13);outline:none}
+#museum-dialog.exhibit{background:rgba(13,9,6,.25)}
+#museum-dialog.exhibit .museum-panel{width:min(70vw,calc((100dvh - 100px)*.77),540px);height:min(calc(70vw / .77),calc(100dvh - 100px),700px);background:transparent!important;border:0;box-shadow:0 12px 38px #0006;}
+/* The red seal marks are centred on the physical objects. A label floats adjacent. */
+.museum-pin{gap:0;isolation:isolate;white-space:nowrap;transform:translate(-50%,-50%);font-family:"Songti SC","STSong","SimSun",serif}
+.museum-pin .dot{width:23px;height:23px;border:1.5px solid #f1d8a6;background:#8f2f25;box-shadow:0 0 0 3px #8f2f2563,0 3px 10px #130a06b3;transition:box-shadow .2s,background .2s;}
+.museum-pin .dot:after{width:8px;height:8px;border-radius:1px;transform:rotate(45deg);background:#f3dec2;box-shadow:inset 0 0 0 1px #dfb985}
+.museum-pin .label,.museum-pin[data-interaction='invitation'] .label{position:absolute;left:calc(100% + 10px);right:auto;top:50%;transform:translateY(-50%);display:block;padding:7px 12px 7px 13px;color:#422b1f;background:linear-gradient(104deg,#ecd8b7,#dec09c);border:1px solid #b68b61;border-radius:0;box-shadow:0 3px 12px #10090566,inset 0 0 0 2px #f4e1bc72;font-weight:600;letter-spacing:.07em;text-shadow:none;line-height:1.3}
+.museum-pin .label::before{content:'';position:absolute;left:3px;top:5px;bottom:5px;width:2px;background:#a14431;opacity:.8}
+.museum-pin .label>small{font:10px/1.3 Georgia,serif;color:#76543c;margin-top:3px;letter-spacing:.02em}
+.museum-pin.label-left .label,.museum-pin[data-interaction='invitation'].label-left .label{right:calc(100% + 10px);left:auto}
+.museum-pin:hover .dot,.museum-pin:focus-visible .dot{background:#bb4b37;box-shadow:0 0 0 5px #f5cd8566,0 2px 10px #150a05a8}
+.museum-pin:hover .label,.museum-pin:focus-visible .label{background:#f5e2c0}
+#museum-status{color:#ead3a9;background:#291b12b3;border:0;border-left:2px solid #c59363;border-radius:0;box-shadow:0 3px 12px #0004;font:12px/1.4 "Songti SC","SimSun",serif;letter-spacing:.05em;padding:8px 13px}
+#museum-status span{color:#d8bc91;font:10px/1.3 Georgia,serif;letter-spacing:.02em}
+@media (max-width:620px){#museum-dialog:not(.exhibit):not(.invitation) .museum-panel{width:96vw;height:88dvh}#museum-dialog.exhibit .museum-panel{width:min(93vw,calc((100dvh - 100px)*.77));height:min(calc(93vw / .77),calc(100dvh - 100px))}.museum-pin .label{padding:5px 9px}.museum-pin .label>small{font-size:9px}}

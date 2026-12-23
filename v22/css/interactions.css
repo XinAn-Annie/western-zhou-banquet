@@ -1,0 +1,21 @@
+
+#museum-hotspots { position:fixed; inset:0; z-index:14; pointer-events:none; }
+.museum-pin { position:absolute; transform:translate(-50%,-50%); border:0; padding:0; background:none; color:#fff2cf; font: 13px/1.35 "Microsoft YaHei",sans-serif; pointer-events:auto; cursor:pointer; display:flex; align-items:center; gap:7px; white-space:nowrap; }
+.museum-pin[hidden], #museum-dialog[hidden] { display:none !important; }
+.museum-pin .dot { width:21px;height:21px;border:2px solid #f1d18a;border-radius:50%;display:grid;place-items:center;background:#8d2319;box-shadow:0 0 0 4px #8d23194a,0 2px 9px #000a;}
+.museum-pin .dot:after { content:''; width:6px;height:6px;background:#f9dfa2;border-radius:50%; }
+.museum-pin .label { padding:5px 9px;background:rgba(28,18,13,.88);border:1px solid #b8995566;border-radius:3px;text-shadow:0 1px 2px #000; }
+.museum-pin:hover .dot,.museum-pin:focus-visible .dot { box-shadow:0 0 0 5px #f1d18a55,0 2px 9px #000; }
+#museum-dialog { position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(12,8,5,.65); }
+#museum-dialog.exhibit { background:rgba(12,8,5,.20); }
+.museum-panel { position:relative; width:min(76vw,calc((100dvh - 72px)*.75),670px); height:min(calc(76vw / .75),calc(100dvh - 72px),893px); background:rgba(15,11,8,.66); border:1px solid #d6b46d88;box-shadow:0 12px 48px #0008; }
+#museum-dialog.exhibit .museum-panel {background:rgba(26,20,15,.35);position:absolute; width:min(48vw,calc((100dvh - 100px)*.75),455px);height:min(calc(48vw / .75),calc(100dvh - 100px),607px);}
+.museum-panel iframe { width:100%;height:100%;border:0;display:block;background:transparent; }
+.museum-toolbar {position:absolute;top:-38px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#f5e4bb;font:14px/1.2 "Microsoft YaHei",sans-serif;}
+.museum-close {cursor:pointer;border:1px solid #dbc17e80;background:#211811;color:#f8eac9;border-radius:4px;padding:7px 12px;font:inherit;}
+.museum-close:hover,.museum-close:focus-visible {background:#513b22;}
+#museum-status {position:fixed;right:18px;bottom:18px;z-index:13;color:#e7d8b1;background:#251a13bb;border:1px solid #b9985266;border-radius:4px;padding:7px 11px;font:12px "Microsoft YaHei",sans-serif;pointer-events:none;}
+@media (max-width:600px){.museum-panel,#museum-dialog.exhibit .museum-panel{width:min(94vw,calc((100dvh - 80px)*.75));height:min(calc(94vw / .75),calc(100dvh - 80px));} .museum-pin .label{font-size:11px; padding:4px 6px;} #museum-status{bottom:8px;right:8px;}}
+
+/* Keep the invitation's dot centered on the rites official's hands; label extends right. */
+.museum-pin[data-interaction='invitation'] .label { position:absolute; left:calc(100% + 7px); }

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一献之礼 · The Rite of Three Offerings</title>
+<style>
+/* ============================================================
+   一献之礼 · The Rite of Three Offerings
+   周代燕饮礼仪复原 · 网页内交互动画
+
+   ★ 史料依据（均为周代典籍，非凭空演绎）：
+     · 揖让：乡饮酒义「主人拜迎宾于庠门之外，入，三揖而后至阶，
+       三让而后升，所以致尊让也」；《周礼·秋官·司仪》「宾三揖三让」。
+       拱手吉拜为左手掩右手（《礼记·檀弓》孔子「尚左」）。
+     · 献：主人酌酒献宾。仪礼·乡饮酒礼「主人坐取爵，实之，宾之席前，
+       西北面献宾」。贵者用一升之爵（《周礼》「献以爵」）。
+     · 酢：宾卒爵后洗爵回敬主人。《说文》「醋，客酌主人也」；
+       郑玄「宾既卒爵，洗而酌主人也」。
+     · 酬：主人自饮后换三升之觯劝宾。《诗经·楚茨》郑笺「主人又自饮
+       酌宾曰酬」；贾公彦「献用一升之爵，酬用三升之觯」。
+     · 三爵为节：《礼记·玉藻》一爵敬、二爵和、三爵愉；
+       《左传》「臣侍君宴，过三爵，非礼也」；《礼记·乐记》「壹献之礼，
+       宾主百拜，终日饮酒而不得醉焉，此先王之所以备酒祸也」。
+
+   ★ 关于「碰杯」：周礼为「举爵相敬」，酒器并不物理碰撞。
+     本动画末幕两爵对称齐举，是「敬」的视觉化表达，非碰杯写实。
+
+   ★ 视觉：900×1200（3:4）竖版，--u 等比；金线分层 PNG 素材（images/rite/，
+     已抠透明并去除水印），宋体 + Georgia，透明底/黑底两版共用结构。
+   ============================================================ */
+:root{
+ --paper:#e9d8b7;--ink:#33271c;--brown:#66503b;--red:#782f24;--red-dark:#54251c;--gold:#a88b58;
+ --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+ --display:"STLiti","LiSu","STKaiti","KaiTi","SimSun",serif;
+ --en:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;background:transparent;overflow:hidden}
+body{display:grid;place-items:center;color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+.stage{
+ width:min(92vw,1350px);height:min(88vh,780px);position:relative;
+ display:grid;grid-template-columns:clamp(23px,3vw,42px) minmax(0,1fr);
+ filter:drop-shadow(0 20px 28px rgba(10,6,3,.43));
+}
+.scroll-spine{
+ position:absolute;z-index:5;left:-9px;top:-2%;height:104%;width:clamp(26px,3.8vw,52px);
+ border:1px solid #7c5636;border-radius:38%/2.5%;
+ background:repeating-linear-gradient(90deg,transparent 0 2px,rgba(56,24,12,.09) 2px 3px),linear-gradient(90deg,#65402b 0%,#b6945c 17%,#dacba5 31%,#b38954 67%,#624129 100%);
+ box-shadow:3px 4px 11px #34201280,inset 0 0 9px #49281050;
+}
+.scroll-spine::before,.scroll-spine::after{
+ content:"";height:8%;position:absolute;left:-4%;right:-4%;border:1px solid #3c291b;
+ background:repeating-linear-gradient(90deg,#9a7643 0 5px,#72502f 5px 7px,#b58f55 7px 10px);
+ box-shadow:inset 0 2px 0 #d9b67777,inset 0 -2px 0 #3f291b77;border-radius:35%/12%;
+}
+.scroll-spine::before{top:0}.scroll-spine::after{bottom:0}
+.sheet{
+ grid-column:2;min-height:0;position:relative;isolation:isolate;
+ background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.64' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23765532' opacity='.18' filter='url(%23n)' d='M0 0h260v260H0z'/%3E%3C/svg%3E"),
+ radial-gradient(ellipse at 42% 34%,#f0e2c6 0%,#ebd9b6 54%,#d7bc91 100%);
+ box-shadow:inset 0 0 28px #87512c2e;
+ padding:clamp(20px,3.8vh,38px) clamp(22px,3.4vw,47px) clamp(16px,2.4vh,24px) clamp(21px,2.8vw,36px);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(12px,2.1vh,22px);
+ clip-path:polygon(0 0,12% .5%,19% 0,31% .45%,48% .17%,64% .7%,79% .2%,88% .6%,100% 0,99.65% 13%,100% 29%,99.6% 42%,100% 60%,99.6% 78%,100% 100%,87% 99.3%,69% 100%,53% 99.5%,34% 100%,21% 99.5%,9% 100%,0 99.5%);
+ animation:unroll .65s cubic-bezier(.15,.7,.25,1) both;
+}
+@keyframes unroll{from{clip-path:inset(0 97% 0 0);opacity:.2;transform:translateX(-1%)}to{opacity:1;transform:none}}
+.sheet:before{
+ content:"";position:absolute;inset:9px 10px 9px 9px;pointer-events:none;z-index:-1;
+ border:1px solid #9a6d3e51;border-right:2px solid #9a6d3e8a;
+}
+.sheet:after{
+ content:"";position:absolute;right:13px;top:15px;bottom:15px;width:7px;z-index:-1;
+ background:repeating-linear-gradient(0deg,#8c452638 0 10px,transparent 10px 13px,#8c452638 13px 15px,transparent 15px 20px);
+}
+.masthead{display:grid;grid-template-columns:1fr auto;align-items:end;gap:3vw;padding-bottom:clamp(10px,1.8vh,18px);border-bottom:1px solid #8e6e477a}
+.kicker{font-size:clamp(10px,1.15vw,14px);color:var(--red);font-weight:bold;letter-spacing:.23em;display:flex;align-items:center;gap:9px;margin:0 0 7px}
+.kicker span{font:normal clamp(9px,.9vw,11px) var(--en);letter-spacing:.1em;color:var(--brown)}
+h1{font-family:var(--display);font-size:clamp(33px,4.35vw,62px);font-weight:700;letter-spacing:.055em;margin:0;line-height:1.04}
+.head-en{font:normal clamp(13px,1.45vw,22px)/1.2 var(--en);color:var(--brown);margin-top:5px}
+.meta{text-align:right;font-size:clamp(12px,1.2vw,17px);letter-spacing:.14em;color:var(--red);padding:0 0 3px}
+.meta small{display:block;color:var(--brown);font:clamp(9px,.9vw,12px)/1.5 var(--en);letter-spacing:.055em;margin-top:3px}
+.content{min-height:0;display:grid;grid-template-columns:minmax(0,1.38fr) minmax(0,1fr);gap:clamp(12px,3.4vw,47px)}
+.plate{min-height:0;min-width:0;position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;border-right:1px solid #92704766;padding-right:clamp(14px,2.6vw,35px)}
+.plate-label{font:11px/1.2 var(--en);letter-spacing:.12em;color:var(--red);display:flex;align-items:center;gap:12px}
+.plate-label b{font:700 clamp(14px,1.2vw,17px) var(--serif);letter-spacing:.16em}
+.plate-label::after{content:"";height:1px;background:#a989564d;flex:1}
+.art{position:relative;min-height:0;min-width:0;overflow:hidden;container-type:size;margin:0;border-bottom:1px solid #a68a5c60}
+.art::before{content:"";position:absolute;inset:8% 2%;
+ background:
+ repeating-linear-gradient(0deg,transparent 0 29px,#a6884f0e 29px 30px),
+ radial-gradient(ellipse,#f8ebd1a0 0,transparent 63%);
+ opacity:.8;pointer-events:none}
+.art .img-scene{--u:min(.127cqw,.171cqh);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0;transition:opacity 520ms ease;pointer-events:none}
+.stage.act-bow #sc-bow{opacity:1}
+.stage.act-offering #sc-vessels,.stage.act-returning #sc-vessels,.stage.act-urging #sc-vessels{opacity:1}
+.scene-bow{width:calc(690 * var(--u));height:calc(560 * var(--u))}
+.scene-vessels{width:calc(756 * var(--u));height:calc(378 * var(--u));margin-left:calc(18 * var(--u))}
+.layer{position:absolute;display:block;user-select:none;filter:brightness(0) saturate(100%) invert(15%) sepia(21%) saturate(1124%) hue-rotate(354deg) brightness(94%) contrast(100%);opacity:.97}
+.bow-mid{filter:brightness(0) saturate(100%) invert(24%) sepia(41%) saturate(1358%) hue-rotate(335deg) brightness(83%) contrast(96%)}
+.bow-line,.jue-line{opacity:.55}
+/* 图层：按原图 bbox 百分比还原，叠加后即完整画面 */
+.layer{ position:absolute; display:block; user-select:none; }
+/* 揖让幕（素材 2：1696×1376） */
+.bow-left { left:8.137%;  top:19.834%; width:21.582%; height:64.463%; }
+.bow-right{ left:64.623%; top:19.834%; width:30.601%; height:64.535%; }
+.bow-mid  { left:38.740%; top:13.082%; width:25.884%; height:16.134%; }
+.bow-line { left:0.472%;  top:80.306%; width:99.231%; height:1.453%; }
+/* 献／酢／酬幕（素材 1：2176×1088） */
+.jue-left { left:5.009%;  top:25.000%; width:25.963%; height:55.698%; }
+.jue-right{ left:64.154%; top:25.000%; width:26.148%; height:55.789%; }
+.jue-line { left:0.551%;  top:66.730%; width:99.450%; height:1.471%; }
+
+/* 揖让：两人微躬相揖，「揖」字与弧线呼吸发光 */
+.bow-left,.bow-right{ transform-origin:50% 88%; }
+.bow-mid{ transform-origin:50% 50%; }
+.stage.act-bow .bow-left { animation:bowL 4200ms ease-in-out infinite; }
+.stage.act-bow .bow-right{ animation:bowR 4200ms ease-in-out infinite; }
+.stage.act-bow .bow-mid  { animation:glyphGlow 4200ms ease-in-out infinite; }
+@keyframes bowL{
+  0%,100%{ transform:translate(0,0) rotate(0); }
+  22%,54%{ transform:translate(calc(11 * var(--u)),calc(4 * var(--u))) rotate(-2.6deg); }
+  78%{ transform:translate(0,0) rotate(0); }
+}
+@keyframes bowR{
+  0%,100%{ transform:translate(0,0) rotate(0); }
+  22%,54%{ transform:translate(calc(-11 * var(--u)),calc(4 * var(--u))) rotate(2.6deg); }
+  78%{ transform:translate(0,0) rotate(0); }
+}
+@keyframes glyphGlow{
+  0%,100%{ opacity:.70; }
+  24%,58%{ opacity:1; }
+}
+/* 献：主人爵(左)向宾客奉上，宾客爵微迎 */
+.jue-left,.jue-right{ transform-origin:50% 84%; }
+.stage.act-offering .jue-left { animation:offerL 4200ms ease-in-out infinite; }
+.stage.act-offering .jue-right{ animation:offerR 4200ms ease-in-out infinite; }
+@keyframes offerL{
+  0%,8%{ transform:translate(0,0) rotate(0); }
+  35%,70%{ transform:translate(calc(108 * var(--u)),calc(-26 * var(--u))) rotate(-8deg); }
+  100%{ transform:translate(0,0) rotate(0); }
+}
+@keyframes offerR{
+  0%,18%{ transform:translate(0,0) rotate(0); }
+  38%,66%{ transform:translate(calc(-108 * var(--u)),calc(10 * var(--u))) rotate(4deg); }
+  100%{ transform:translate(0,0) rotate(0); }
+}
+/* 酢：宾客爵(右)回敬主人，主人爵微迎 */
+.stage.act-returning .jue-right{ animation:returnR 4200ms ease-in-out infinite; }
+.stage.act-returning .jue-left { animation:returnL 4200ms ease-in-out infinite; }
+@keyframes returnR{
+  0%,8%{ transform:translate(0,0) rotate(0); }
+  35%,70%{ transform:translate(calc(-108 * var(--u)),calc(-26 * var(--u))) rotate(8deg); }
+  100%{ transform:translate(0,0) rotate(0); }
+}
+@keyframes returnL{
+  0%,18%{ transform:translate(0,0) rotate(0); }
+  38%,66%{ transform:translate(calc(108 * var(--u)),calc(10 * var(--u))) rotate(-4deg); }
+  100%{ transform:translate(0,0) rotate(0); }
+}
+/* 酬：两爵水平齐举（「敬」的视觉化，非碰杯写实） */
+.stage.act-urging .jue-left { animation:urgeL 4200ms ease-in-out infinite; }
+.stage.act-urging .jue-right{ animation:urgeR 4200ms ease-in-out infinite; }
+@keyframes urgeL{
+  0%,10%{ transform:translate(0,0); }
+  40%,72%{ transform:translate(calc(52 * var(--u)),calc(-72 * var(--u))); }
+  100%{ transform:translate(0,0); }
+}
+@keyframes urgeR{
+  0%,10%{ transform:translate(0,0); }
+  40%,72%{ transform:translate(calc(-52 * var(--u)),calc(-72 * var(--u))); }
+  100%{ transform:translate(0,0); }
+}
+
+
+.art-roles{display:flex;justify-content:space-between;font-size:clamp(13px,1.2vw,16px);font-weight:700;letter-spacing:.18em;padding:8px 8% 0;color:var(--brown)}
+.art-roles small{font:clamp(10px,.95vw,12px) var(--en);letter-spacing:.12em;display:block;color:#80674b;margin-top:4px}
+.caption{min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;opacity:0;transform:translateY(7px);transition:opacity 480ms,transform 480ms;padding:3px 0}
+.caption.is-on{opacity:1;transform:none}
+.chapter-line{display:flex;align-items:center;gap:10px;font-size:clamp(12px,1.3vw,17px);color:var(--red);letter-spacing:.14em;font-weight:700}
+.seal{display:grid;grid-template-columns:1fr 1fr;width:38px;height:38px;flex-shrink:0;align-items:center;justify-items:center;line-height:1;
+ padding:3px;color:var(--red);font:700 13px/1 var(--display);border:1.4px solid currentColor;box-shadow:inset 0 0 0 2px #e6d3ad,inset 0 0 0 3px var(--red);transform:rotate(-5deg)}
+.chapter-glyph{font:400 clamp(51px,7vw,100px)/1.03 "LiSu","STLiti","SimSun",serif;margin-top:clamp(2px,1.3vh,12px);color:#322417}
+#capStepEn{display:block;font:normal clamp(12px,1.4vw,20px)/1.4 var(--en);color:#78583a;letter-spacing:.025em;margin:.2em 0 clamp(12px,2.3vh,22px)}
+.cap-zh{margin:0;border-top:1px solid #ae8c5c6e;padding-top:clamp(10px,2vh,20px);font:700 clamp(16px,1.8vw,27px)/1.55 var(--serif);letter-spacing:.08em;white-space:pre-line}
+.cap-en{margin:clamp(9px,1.3vh,13px) 0 0;font:normal clamp(12px,1.3vw,17px)/1.47 var(--en);color:#6e533b;white-space:normal}
+.source{margin-top:clamp(11px,2vh,19px);font-size:clamp(10px,.9vw,12px);color:#775b40;line-height:1.45}
+.source i{font:normal clamp(9px,.83vw,11px)/1.35 var(--en);display:block;opacity:.92}
+.controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(7px,1.4vw,19px);align-items:center;border-top:1px solid #8e6e477a;padding-top:clamp(7px,1.5vh,16px)}
+.ctrl{
+ min-width:clamp(74px,9vw,123px);padding:9px 12px;border:1px solid #7f3b2b;border-radius:0;color:#ead8b4;background:#742f24;
+ box-shadow:inset 0 0 0 2px #743025,inset 0 0 0 3px #c3986b95;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);
+font:700 clamp(12px,1.33vw,19px)/1.2 var(--serif);letter-spacing:.1em;text-align:center;transition:transform .15s,background .15s;
+}
+.ctrl:hover{background:#90402c}.ctrl:active{transform:translateY(2px)}
+.ctrl-en{display:block;font:normal clamp(9px,.9vw,12px)/1.3 var(--en);letter-spacing:.01em;margin-top:3px;color:#eddfc0}
+.dots{display:flex;align-items:center;justify-content:space-around;min-width:0;position:relative;gap:clamp(3px,.5vw,7px)}
+.dots::before{content:"";position:absolute;left:10%;right:10%;height:1px;top:15px;background:#a68a5c;z-index:0}
+.dot{display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1;border:0;background:transparent;padding:0 3px;white-space:nowrap;min-width:0;color:#69503a;transition:color .2s}
+.dot i{font:700 clamp(13px,1.15vw,16px)/1 var(--display);display:grid;place-items:center;width:30px;height:30px;background:#e6d4b0;border:1px solid #967347;margin-bottom:4px;color:#775538;transform:rotate(0);transition:background .22s,transform .22s,color .22s}
+.dot.on i{background:var(--red);color:#f3e5c4;border-color:#783828;box-shadow:inset 0 0 0 2px #d4ae7c8a;transform:rotate(-4deg)}
+.dot strong{font:700 clamp(10px,1vw,13px)/1.25 var(--serif);letter-spacing:.06em}
+.dot small{font:clamp(8px,.72vw,10px)/1.3 var(--en);margin-top:1px}.dot.on{color:var(--red)}
+.dot:hover i{border-color:var(--red);color:var(--red)}.dot.on:hover i{color:#f3e5c4}
+button:focus-visible{outline:2px solid #782f24;outline-offset:3px}
+.play-toggle{border:0;background:transparent;padding:4px 0;margin-top:7px;color:var(--red);font:700 clamp(10px,.9vw,13px)/1.2 var(--serif);letter-spacing:.08em;display:inline-flex;align-items:center;gap:5px}
+.play-toggle small{font:normal 11px var(--en);letter-spacing:0;color:var(--brown)}
+@media(max-height:650px){.sheet{padding:18px 24px 12px 25px;gap:10px}.masthead{padding-bottom:9px}.kicker{margin-bottom:3px}.chapter-glyph{font-size:clamp(40px,6.1vw,76px)}#capStepEn{margin:3px 0 9px}.cap-zh{padding-top:7px;font-size:clamp(15px,1.6vw,23px)}.cap-en{margin-top:6px;line-height:1.35}.source{margin-top:6px}.controls{padding-top:7px}.ctrl{padding:6px 9px}.art-roles{padding-top:5px}.play-toggle{margin-top:4px}}
+@media(max-width:720px),(orientation:portrait){.stage{width:96vw;height:94vh;grid-template-columns:24px minmax(0,1fr)}.sheet{padding:12px 17px 12px 14px;gap:8px}.masthead{gap:4px}.meta{font-size:10px}.meta small{font-size:8px}.head-en{font-size:12px}.content{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:3px}.plate{border-right:0;padding-right:0;grid-template-rows:auto minmax(0,1fr) auto}.plate-label{font-size:9px}.plate-label b{font-size:12px}.art-roles{font-size:11px;padding-top:3px}.art-roles small{font-size:9px}.caption{padding:0;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;justify-content:start}.chapter-line{grid-column:2;font-size:12px}.seal{width:24px;height:24px;font-size:8px}.chapter-glyph{grid-column:1;grid-row:1/3;font-size:51px;line-height:1;text-align:center;margin:0}#capStepEn{grid-column:2;font-size:12px;margin:0}.cap-zh,.cap-en,.source{grid-column:1/-1}.cap-zh{border-top:0;padding-top:3px;font-size:15px;line-height:1.4}.cap-en{font-size:11px;margin:2px 0}.source{font-size:9px;margin-top:3px}.source i{font-size:8px}.play-toggle{grid-column:1/-1;padding:1px 0;font-size:10px}.play-toggle small{font-size:9px}.controls{gap:5px}.ctrl{min-width:56px;padding:5px;font-size:10px}.ctrl-en{font-size:8px}.dot i{width:24px;height:24px;font-size:10px}.dots::before{top:12px}.dot strong{font-size:10px}.dot small{font-size:8px}.meta{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}}
+
+/* Fit the complete bilingual chapter into the live-gallery iframe, where the
+   3D viewport is shorter than a standalone page. Keep footer and chapter apart. */
+.head-en{margin:5px 0 0}
+.layer{filter:brightness(0) saturate(100%) invert(15%) sepia(21%) saturate(1124%) hue-rotate(354deg) brightness(94%) contrast(100%) drop-shadow(.25px .3px 0 #4d3527)}
+.bow-mid{filter:brightness(0) saturate(100%) invert(24%) sepia(41%) saturate(1358%) hue-rotate(335deg) brightness(83%) contrast(96%)}
+.art-roles{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding-left:4%;padding-right:4%}
+@media(min-width:721px) and (min-height:651px){
+ .chapter-glyph{font-size:clamp(54px,8.5vh,80px);margin-top:5px}
+ .cap-zh{font-size:clamp(16px,2.85vh,24px);padding-top:12px;line-height:1.55}
+ .cap-en{font-size:clamp(12px,1.98vh,16px);line-height:1.45;margin-top:8px}
+ #capStepEn{margin:4px 0 11px;font-size:clamp(13px,2.1vh,18px)}
+ .source{margin-top:9px;font-size:11px;line-height:1.35}
+ .source i{font-size:10px}
+ .play-toggle{margin-top:5px}
+ .caption{overflow:auto;scrollbar-width:thin;scrollbar-color:#b08b5c transparent;justify-content:center}
+}
+@media(min-width:721px) and (max-height:650px){
+ .chapter-glyph{font-size:clamp(35px,8vh,60px);margin-top:3px}
+ #capStepEn{margin:3px 0 7px;font-size:clamp(12px,2.1vh,16px)}
+ .cap-zh{padding-top:6px;line-height:1.4;font-size:clamp(14px,2.75vh,20px)}
+ .cap-en{font-size:clamp(11px,2.08vh,14px)}
+ .source{font-size:10px;line-height:1.3}
+ .source i{font-size:9px}
+ .caption{overflow:auto;scrollbar-width:thin;scrollbar-color:#b08b5c transparent;justify-content:center}
+}
+</style>
+<link rel="stylesheet" href="../css/interaction-paper.css?v=1">
+</head>
+<body class="interaction-themed theme-wine">
+<main class="stage act-bow" aria-label="一献之礼互动图卷 · Interactive illustrated ritual scroll">
+ <div class="scroll-spine" aria-hidden="true"></div>
+ <div class="sheet">
+  <header class="masthead">
+    <div><p class="kicker">宴礼图卷 <span>ILLUSTRATED BANQUET RITES</span></p><h1>一献之礼</h1><p class="head-en">The Rite of Three Offerings</p></div>
+    <div class="meta">周代燕饮<small>Western Zhou banquet ritual</small></div>
+  </header>
+  <div class="content">
+    <section class="plate" aria-label="礼仪动作图解 · Ritual illustration">
+      <div class="plate-label"><b>动作图示</b> RITUAL ILLUSTRATION</div>
+<div class="art">
+      <!-- ===== 幕一：揖让（素材 2 分层） ===== -->
+      <div class="img-scene scene-bow" id="sc-bow">
+        <img class="layer bow-line"  src="images/rite/bow-line.png?v=2"  alt="" />
+        <img class="layer bow-left"  src="images/rite/bow-left.png?v=2"  alt="" />
+        <img class="layer bow-right" src="images/rite/bow-right.png?v=2" alt="" />
+        <img class="layer bow-mid"   src="images/rite/bow-mid.png?v=2"   alt="" />
+      </div>
+      <!-- ===== 幕二/三/四：献·酢·酬（素材 1 分层） ===== -->
+      <div class="img-scene scene-vessels" id="sc-vessels">
+        <img class="layer jue-line"  src="images/rite/jue-line.png?v=2"  alt="" />
+        <img class="layer jue-left"  src="images/rite/jue-left.png?v=3"  alt="" />
+        <img class="layer jue-right" src="images/rite/jue-right.png?v=2" alt="" />
+      </div>
+    </div>
+    
+      <div class="art-roles"><span>主人<small>HOST</small></span><span>宾客<small>GUEST</small></span></div>
+    </section>
+    <section class="caption is-on" id="caption" aria-live="polite">
+      <div class="chapter-line"><span class="seal" aria-hidden="true"><span>周</span><span>礼</span><span>宴</span><span>饮</span></span><span id="capStepZh">第一爵 · 揖让</span></div>
+      <div class="chapter-glyph" id="chapterGlyph">揖</div>
+      <span class="step-en" id="capStepEn">First Rite · Bowing and Yielding</span>
+      <p class="cap-zh" id="capZh"></p>
+      <p class="cap-en" id="capEn"></p>
+      <div class="source" id="source">典籍 · 《礼记·乡饮酒义》《周礼·秋官·司仪》<i>Reference · Book of Rites; Rites of Zhou</i></div>
+      <button class="play-toggle" type="button" id="playBtn" aria-pressed="false"><span id="playIcon" aria-hidden="true">Ⅱ</span><span id="playZh">暂停演示</span><small id="playEn">Pause</small></button>
+    </section>
+  </div>
+  <nav class="controls" aria-label="图卷章节 · Illustrated scroll chapters">
+    <button class="ctrl" id="prevBtn" type="button">‹ 上一爵<span class="ctrl-en">Previous rite</span></button>
+    <div class="dots" id="dots">
+      <button class="dot on" type="button" aria-current="step"><i>壹</i><strong>揖让</strong><small>Bowing</small></button>
+      <button class="dot" type="button"><i>贰</i><strong>献</strong><small>Offering</small></button>
+      <button class="dot" type="button"><i>叁</i><strong>酢</strong><small>Returning</small></button>
+      <button class="dot" type="button"><i>肆</i><strong>酬</strong><small>Urging</small></button>
+    </div>
+    <button class="ctrl" id="nextBtn" type="button">下一爵 ›<span class="ctrl-en">Next rite</span></button>
+  </nav>
+ </div>
+</main>
+<script>
+(function(){
+'use strict';
+var SCENES = [
+    {
+      step:'第一爵 · 揖让',
+      stepEn:'First Rite · Bowing and Yielding',
+      zh:'主人拜迎宾于庠门之外，入，\n三揖而后至阶，三让而后升。',
+      en:'The host greets the guest beyond the gate; they enter,\nbow three times, and yield three times before ascending the hall.',
+      cls:'act-bow'
+    },
+    {
+      step:'第二爵 · 献',
+      stepEn:'Second Rite · Offering',
+      zh:'主人酌酒，执爵献宾。\n宾拜受爵，祭酒，而后卒爵。',
+      en:'The host pours wine and offers the jue-cup to the guest,\nwho bows, receives it, and empties it.',
+      cls:'act-offering'
+    },
+    {
+      step:'第三爵 · 酢',
+      stepEn:'Third Rite · Returning the Toast',
+      zh:'宾卒爵，洗爵而酌主人，\n以报主人之献，是为酢。',
+      en:'Having emptied his cup, the guest washes it and pours wine for the host,\nin return — this is the returning toast.',
+      cls:'act-returning'
+    },
+    {
+      step:'三爵既成 · 酬',
+      stepEn:'Three Rites Complete · Urging the Guest',
+      zh:'主人自饮，更爵为觯，举以劝宾。\n宾主百拜，终日饮酒而不得醉。',
+      en:'The host drinks first, then raises a larger zhi-cup to urge the guest.\nWith a hundred bows, one may drink all day without excess.',
+      cls:'act-urging'
+    }
+  ];
+const glyphs=['揖','献','酢','酬'];
+const references=[
+ ['典籍 · 《礼记·乡饮酒义》《周礼·秋官·司仪》','Reference · Book of Rites; Rites of Zhou'],
+ ['典籍 · 《仪礼·乡饮酒礼》《周礼》','Reference · Ceremonial Rites; Rites of Zhou'],
+ ['典籍 · 《说文解字》；郑玄注','Reference · Shuowen Jiezi; Zheng Xuan commentary'],
+ ['典籍 · 《诗经·楚茨》《礼记·乐记》','Reference · Book of Songs; Book of Rites']
+];
+const $=id=>document.getElementById(id);
+const stage=document.querySelector('.stage'),dots=Array.from(document.querySelectorAll('.dot')),cap=$('caption');
+const motions=['act-bow','act-offering','act-returning','act-urging'];
+let idx=0,timer=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,DUR=4200;
+function show(i){
+ idx=(i+SCENES.length)%SCENES.length;const s=SCENES[idx];
+ stage.classList.remove(...motions);void stage.offsetWidth;stage.classList.add(s.cls);
+ cap.classList.remove('is-on');void cap.offsetWidth;
+ $('capStepZh').textContent=s.step;$('chapterGlyph').textContent=glyphs[idx];$('capStepEn').textContent=s.stepEn;
+ $('capZh').textContent=s.zh;$('capEn').textContent=s.en;
+ const ref=$('source');ref.replaceChildren(document.createTextNode(references[idx][0]));const en=document.createElement('i');en.textContent=references[idx][1];ref.append(en);
+ cap.classList.add('is-on');
+ dots.forEach((d,k)=>{d.classList.toggle('on',k===idx);if(k===idx)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});
+}
+function stop(){if(timer!==null){clearInterval(timer);timer=null}}
+function play(){stop();if(!paused&&!document.hidden)timer=setInterval(()=>show(idx+1),DUR)}
+function go(i){show(i);play()}
+function updatePlay(){
+ $('playBtn').setAttribute('aria-pressed',String(paused));
+ $('playIcon').textContent=paused?'▶':'Ⅱ';$('playZh').textContent=paused?'继续演示':'暂停演示';$('playEn').textContent=paused?'Play':'Pause';
+}
+$('nextBtn').addEventListener('click',()=>go(idx+1));$('prevBtn').addEventListener('click',()=>go(idx-1));
+dots.forEach((dot,i)=>dot.addEventListener('click',()=>go(i)));
+$('playBtn').addEventListener('click',()=>{paused=!paused;updatePlay();play()});
+document.addEventListener('visibilitychange',play);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(idx+1);if(e.key==='ArrowLeft')go(idx-1)});
+show(0);updatePlay();play();
+})();
+</script>
+</body></html>

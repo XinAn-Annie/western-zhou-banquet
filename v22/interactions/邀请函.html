@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>西周宴礼 · 宾客邀请函</title>
+
+  <style>
+    /* ============================================================
+       西周宴礼 · 可输入姓名的邀请函网页
+       ★ 透明底：html / body 全透明，仅半透明毛玻璃邀请函本体可见，
+         可叠加到玻璃展柜实拍或 Three.js 场景之上。
+       ★ 设计画布 900×1200（3:4），纯 CSS --u 基准单位随视口实时缩放，
+         内部排版锁定，风格与答题页 / 抽卡页一致。
+       ★ 配色沿用既有规范：深褐半透明玻璃 + 射灯金 #e8c86f / #f6dc8c，
+         宋体中文 + Georgia 英文，2px 金边，无投影。
+       ============================================================ */
+    :root {
+      --u: min(0.111111vw, 0.083333vh);
+      --glass:        rgba(21, 17, 14, 0.80);
+      --glass-soft:   rgba(21, 17, 14, 0.66);
+      --gold-line:    #e8c86f;
+      --gold-hair:    rgba(240, 206, 116, 0.52);
+      --gold:         #f6dc8c;
+      --gold-lit:     #fff0b8;
+      --gold-glow:    rgba(246, 220, 140, 0.42);
+      --white:        #ffffff;
+      --text-zh:      #fbf3de;
+      --text-muted:   #f0e8d0;
+      --font-serif: "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --font-en:    Georgia, "Times New Roman", serif;
+      --radius:     calc(12 * var(--u));
+      --radius-sm:  calc(6 * var(--u));
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: transparent;
+      background-color: transparent;
+    }
+    body {
+      color: var(--white);
+      font-family: var(--font-serif);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* 视口容器：透传，仅让邀请函本体接收触控 */
+    .viewport {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .stage {
+      position: relative;
+      width: calc(900 * var(--u));
+      height: calc(1200 * var(--u));
+      flex: 0 0 auto;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    /* 邀请函本体：720×960，严格 3:4 */
+    .invite-card {
+      position: relative;
+      width: calc(720 * var(--u));
+      height: calc(960 * var(--u));
+      margin: auto;
+      padding: calc(44 * var(--u)) calc(58 * var(--u)) calc(40 * var(--u));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+      backdrop-filter: blur(calc(10 * var(--u)));
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius);
+    }
+    /* 金线回纹边框：与抽卡页同源，四角与边线一体 */
+    .gold-frame {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      filter: brightness(1.28) saturate(1.05);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .invite-card > *:not(.gold-frame) {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: calc(14 * var(--u));
+      letter-spacing: calc(5 * var(--u));
+      color: var(--gold);
+      text-shadow: 0 0 calc(10 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.95);
+    }
+    .eyebrow-en {
+      display: block;
+      margin-top: calc(4 * var(--u));
+      font-family: var(--font-en);
+      font-size: calc(12 * var(--u));
+      letter-spacing: calc(3 * var(--u));
+      color: var(--text-muted);
+    }
+
+    /* 姓名输入区 */
+    .name-field {
+      width: 100%;
+      margin-top: calc(24 * var(--u));
+      text-align: center;
+    }
+    .name-label {
+      display: block;
+      margin-bottom: calc(8 * var(--u));
+      font-size: calc(13 * var(--u));
+      letter-spacing: calc(3 * var(--u));
+      color: var(--text-muted);
+    }
+    .name-input {
+      width: calc(420 * var(--u));
+      min-height: calc(52 * var(--u));
+      padding: calc(8 * var(--u)) calc(18 * var(--u));
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius-sm);
+      background: var(--glass-soft);
+      -webkit-backdrop-filter: blur(calc(8 * var(--u)));
+      backdrop-filter: blur(calc(8 * var(--u)));
+      color: var(--white);
+      font-family: var(--font-serif);
+      font-size: calc(22 * var(--u));
+      letter-spacing: calc(3 * var(--u));
+      text-align: center;
+      touch-action: manipulation;
+      transition: border-color .2s ease;
+    }
+    .name-input::placeholder { color: rgba(230, 220, 194, 0.55); }
+    .name-input:focus { outline: none; border-color: var(--gold-lit); }
+    .name-input:focus-visible { outline: calc(2 * var(--u)) solid var(--gold-lit); outline-offset: calc(3 * var(--u)); }
+    .name-tip {
+      display: block;
+      margin-top: calc(8 * var(--u));
+      font-size: calc(12 * var(--u));
+      letter-spacing: calc(2 * var(--u));
+      color: rgba(255, 255, 255, 0.62);
+    }
+
+    .divider {
+      width: 100%;
+      height: calc(1 * var(--u));
+      margin: calc(28 * var(--u)) 0;
+      background: linear-gradient(90deg, transparent, var(--gold-line), transparent);
+    }
+
+    /* 邀请标题 */
+    .invite-title {
+      margin: 0;
+      font-size: calc(44 * var(--u));
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: calc(6 * var(--u));
+      color: var(--white);
+      text-align: center;
+      text-shadow: 0 0 calc(18 * var(--u)) rgba(255,236,190,.30), 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.95);
+    }
+    .guest-name {
+      color: var(--gold);
+      overflow-wrap: anywhere;
+    }
+    .invite-title-en {
+      margin: calc(8 * var(--u)) 0 0;
+      font-family: var(--font-en);
+      font-size: calc(18 * var(--u));
+      letter-spacing: calc(2 * var(--u));
+      color: var(--gold);
+      text-align: center;
+      text-shadow: 0 0 calc(12 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+
+    /* 正文 */
+    .copy-block {
+      width: 100%;
+      margin-top: calc(30 * var(--u));
+      text-align: center;
+    }
+    .copy-zh {
+      margin: 0;
+      font-size: calc(20 * var(--u));
+      line-height: 1.9;
+      letter-spacing: calc(2 * var(--u));
+      color: var(--text-zh);
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .copy-en {
+      max-width: calc(560 * var(--u));
+      margin: calc(18 * var(--u)) auto 0;
+      font-family: var(--font-en);
+      font-size: calc(16 * var(--u));
+      line-height: 1.75;
+      letter-spacing: calc(1 * var(--u));
+      color: var(--text-muted);
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .copy-en em { color: var(--gold); font-style: italic; }
+
+    .closing {
+      width: 100%;
+      margin-top: auto;
+      text-align: center;
+    }
+    .closing-zh {
+      margin: 0;
+      font-size: calc(18 * var(--u));
+      letter-spacing: calc(4 * var(--u));
+      color: var(--gold);
+      text-shadow: 0 0 calc(12 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .closing-en {
+      display: block;
+      margin-top: calc(6 * var(--u));
+      font-family: var(--font-en);
+      font-size: calc(14 * var(--u));
+      letter-spacing: calc(2 * var(--u));
+      color: rgba(255, 255, 255, 0.62);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="viewport">
+    <div class="stage">
+      <main class="invite-card" aria-label="西周宴礼邀请函">
+        <img class="gold-frame" src="images/gold-frame.png" alt="" />
+
+        <p class="eyebrow">
+          我有嘉宾 · 赴宴之邀
+          <span class="eyebrow-en">I HAVE A GUEST · AN INVITATION TO THE FEAST</span>
+        </p>
+
+        <div class="name-field">
+          <label class="name-label" for="guestNameInput">宾客姓名 · GUEST NAME</label>
+          <input class="name-input" id="guestNameInput" type="text" maxlength="24"
+                 autocomplete="off" spellcheck="false"
+                 placeholder="请输入姓名 · Enter your name" />
+          <span class="name-tip">轻触输入姓名，邀请函即时更新 · Tap to enter your name</span>
+        </div>
+
+        <div class="divider" aria-hidden="true"></div>
+
+        <h1 class="invite-title">敬邀 <span class="guest-name" id="guestNameZh">嘉宾</span></h1>
+        <p class="invite-title-en">An Invitation to <span class="guest-name" id="guestNameEn">an Honoured Guest</span></p>
+
+        <section class="copy-block">
+          <p class="copy-zh">
+            征旅既归，嘉功已奏。<br />
+            钟鼎既陈，酒醴已备。<br /><br />
+            今设嘉席，以礼相待。<br />
+            谨邀足下，赴此一宴。<br /><br />
+            愿君循礼而入，<br />
+            共听钟磬，共享酒食。
+          </p>
+          <p class="copy-en">
+            The victorious army has returned.<br />
+            The vessels are prepared, and the wine awaits.<br /><br />
+            You are cordially invited to join our royal feast, to share its food,
+            witness its ceremonies and hear the harmony of ancient bells.
+          </p>
+        </section>
+
+        <div class="closing">
+          <p class="closing-zh">一席虚位，静候君至。</p>
+          <span class="closing-en">A place of honour awaits you.</span>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var input = document.getElementById('guestNameInput');
+      var nameZh = document.getElementById('guestNameZh');
+      var nameEn = document.getElementById('guestNameEn');
+
+      var DEFAULT_ZH = '嘉宾';
+      var DEFAULT_EN = 'an Honoured Guest';
+
+      function updateName() {
+        var value = input.value.trim();
+        nameZh.textContent = value || DEFAULT_ZH;
+        nameEn.textContent = value || DEFAULT_EN;
+      }
+
+      input.addEventListener('input', updateName);
+      input.addEventListener('focus', function () {
+        if (input.value.trim() === DEFAULT_ZH || input.value.trim() === DEFAULT_EN) {
+          input.value = '';
+          updateName();
+        }
+      });
+
+      updateName();
+    })();
+  </script>
+</body>
+</html>

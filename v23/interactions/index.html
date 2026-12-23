@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>西周礼乐 · 互动展项交付包</title>
+<style>
+:root{
+  --gold:#f6dc8c; --gold-deep:#e8c86f; --gold-line:rgba(240,206,116,.55);
+  --gold-hair:rgba(240,206,116,.28); --text:#f8eed6; --text-muted:#cdbfa2;
+  --bg:#0d0b09; --panel:rgba(28,22,17,.72);
+  --font-serif:"Songti SC","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;
+  --font-en:Georgia,"Times New Roman",serif;
+}
+*{ box-sizing:border-box; }
+html,body{ margin:0; min-height:100%; background:var(--bg); }
+body{ font-family:var(--font-serif); color:var(--text);
+  background-image:radial-gradient(ellipse at 50% -10%, rgba(246,220,140,.10), transparent 55%);
+  padding:0 0 60px; }
+.wrap{ max-width:1180px; margin:0 auto; padding:0 clamp(18px,4vw,48px); }
+header{ text-align:center; padding:clamp(48px,8vw,90px) 0 clamp(30px,5vw,48px); }
+.eyebrow{ font-size:clamp(11px,1.5vw,13px); letter-spacing:.5em; color:var(--gold-deep); text-transform:uppercase; margin:0 0 18px; }
+.eyebrow-en{ display:block; font-family:var(--font-en); letter-spacing:.18em; font-size:11px; color:var(--gold-hair); margin-top:8px; }
+h1{ font-size:clamp(34px,6vw,58px); font-weight:600; letter-spacing:.16em; margin:0; color:#fff; text-shadow:0 0 26px rgba(246,220,140,.28); text-indent:.16em; }
+h1 .en{ display:block; font-family:var(--font-en); font-size:clamp(15px,2.4vw,22px); font-weight:400; letter-spacing:.06em; color:var(--gold); margin-top:14px; text-indent:.06em; }
+.hr{ width:120px; height:1px; margin:26px auto 0; background:linear-gradient(90deg,transparent,var(--gold-line),transparent); }
+.lead{ max-width:700px; margin:20px auto 0; font-size:14px; line-height:1.9; color:var(--text-muted); }
+.lead .en{ display:block; font-family:var(--font-en); font-size:12px; line-height:1.7; color:var(--gold-hair); margin-top:6px; }
+.group{ margin-top:clamp(40px,6vw,64px); }
+.group-hd{ display:flex; align-items:baseline; gap:16px; margin:0 0 22px; border-bottom:1px solid var(--gold-hair); padding-bottom:12px; }
+.group-no{ font-family:var(--font-en); font-size:13px; color:var(--gold-deep); letter-spacing:.1em; }
+.group-hd h2{ margin:0; font-size:clamp(18px,2.6vw,24px); font-weight:600; letter-spacing:.1em; color:var(--text); }
+.group-hd .en{ font-family:var(--font-en); font-size:12px; color:var(--gold-hair); letter-spacing:.04em; }
+.grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
+.card{ display:block; text-decoration:none; color:inherit; position:relative; background:var(--panel);
+  border:1px solid var(--gold-hair); border-radius:8px; padding:22px 22px 20px; min-height:158px; overflow:hidden;
+  transition:border-color .22s, background .22s, transform .22s; }
+.card::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:2px; background:linear-gradient(180deg,var(--gold),transparent); }
+.card:hover{ border-color:var(--gold-line); background:rgba(38,30,22,.85); transform:translateY(-3px); }
+.card-top{ position:relative; }
+.card h3{ margin:0; font-size:18px; font-weight:600; letter-spacing:.02em; color:#fff; padding-right:74px; }
+.card .en{ display:block; font-family:var(--font-en); font-size:12px; color:var(--gold); margin-top:7px; }
+.card p{ margin:14px 0 0; font-size:13px; line-height:1.75; color:var(--text-muted); }
+.tag{ position:absolute; top:2px; right:0; font-size:10px; padding:4px 8px; border-radius:999px; border:1px solid var(--gold-hair); color:var(--gold-deep); white-space:nowrap; }
+.tag.solid{ background:rgba(246,220,140,.12); }
+.tag.trans{ background:rgba(120,200,160,.10); border-color:rgba(140,210,170,.4); color:#a9e3c4; }
+.card .arrow{ position:absolute; right:20px; bottom:16px; font-family:var(--font-en); font-size:16px; color:var(--gold-hair); }
+.card:hover .arrow{ color:var(--gold); }
+.card.feature{ grid-column:1/-1; min-height:auto; display:flex; gap:26px; align-items:center; flex-wrap:wrap; }
+.card.feature .ftext{ flex:1 1 320px; }
+.card.feature .fmeta{ flex:0 1 auto; display:flex; gap:8px; flex-wrap:wrap; }
+.chip{ font-size:11px; color:var(--gold-deep); border:1px solid var(--gold-hair); border-radius:999px; padding:5px 11px; }
+.tips{ margin-top:clamp(44px,7vw,72px); border:1px solid var(--gold-hair); border-radius:8px; background:rgba(20,16,12,.6); padding:24px 26px; }
+.tips h4{ margin:0 0 14px; font-size:15px; color:var(--gold); letter-spacing:.08em; font-weight:600; }
+.tips ul{ margin:0; padding-left:20px; }
+.tips li{ font-size:13px; line-height:1.9; color:var(--text-muted); margin-bottom:4px; }
+.tips code{ font-family:var(--font-en); color:var(--gold-deep); background:rgba(246,220,140,.08); padding:1px 6px; border-radius:3px; }
+.tips a{ color:var(--gold); }
+footer{ text-align:center; margin-top:46px; font-family:var(--font-en); font-size:11px; color:var(--gold-hair); letter-spacing:.08em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Western Zhou · Interactive Exhibit Package
+      <span class="eyebrow-en">西周礼乐数字互动展项 · 交付包</span>
+    </p>
+    <h1>礼 乐 相 和<span class="en">Where Ritual Meets Music</span></h1>
+    <div class="hr"></div>
+    <p class="lead">本包收录 6 组交互网页与 27 件三维展品，全部为原生 HTML/CSS/JS。除标注「黑底」的版本外，其余页面均为<strong>透明底</strong>，可直接贴入 3D 线上展厅作为叠加层。点击卡片在新标签页打开。
+      <span class="en">All exhibits except the "Black Background" editions are transparent and ready to overlay on a 3D gallery. Click any card to preview.</span>
+    </p>
+  </header>
+
+  <section class="group">
+    <div class="group-hd"><span class="group-no">01</span><h2>礼仪互动</h2><span class="en">Interactive Etiquette</span></div>
+    <div class="grid">
+      <a class="card" href="答题小游戏.html" target="_blank" rel="noopener">
+        <div class="card-top"><div><h3>西周饮食答题</h3><span class="en">A Quiz of Zhou Diet</span></div><span class="tag trans">透明底</span></div>
+        <p>六选多答的饮食知识问答，含校验反馈与解析弹窗。透明底，可叠加于 3D 场景。</p><span class="arrow">↗</span>
+      </a>
+      <a class="card" href="器物赏赐抽卡.html" target="_blank" rel="noopener">
+        <div class="card-top"><div><h3>赏赐器物抽卡</h3><span class="en">Draw of Royal Rewards</span></div><span class="tag trans">透明底</span></div>
+        <p>翻卡抽取车马、海贝、斧钺、弓矢等赏赐器物，双语详解配金线线稿。</p><span class="arrow">↗</span>
+      </a>
+      <a class="card" href="宴会记忆 黑底.html" target="_blank" rel="noopener">
+        <div class="card-top"><div><h3>我的宴会记忆 · 黑底</h3><span class="en">Memory of the Feast · Black</span></div><span class="tag solid">黑底</span></div>
+        <p>从赴宴经历中六选三，生成独一无二的青铜纪念铭文。自带纯黑背景，可独立全屏播放。</p><span class="arrow">↗</span>
+      </a>
+      <a class="card" href="宴会记忆 透明底.html" target="_blank" rel="noopener">
+        <div class="card-top"><div><h3>我的宴会记忆 · 透明底</h3><span class="en">Memory of the Feast · Overlay</span></div><span class="tag trans">透明底</span></div>
+        <p>同上，背景全透明，需嵌入到有底图或 3D 场景的容器中查看。</p><span class="arrow">↗</span>
+      </a>
+      <a class="card" href="邀请函.html" target="_blank" rel="noopener">
+        <div class="card-top"><div><h3>宴饮邀请函</h3><span class="en">A Banquet Invitation</span></div><span class="tag trans">透明底</span></div>
+        <p>输入姓名的敬邀函，中文「敬邀某君」、英文同步，透明金线风格。</p><span class="arrow">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-hd"><span class="group-no">02</span><h2>礼仪动画</h2><span class="en">The Banquet Rite in Motion</span></div>
+    <div class="grid">
+      <a class="card" href="酒动画 黑底.html" target="_blank" rel="noopener">
+        <div class="card-top"><div><h3>一献之礼 · 黑底</h3><span class="en">Rite of Offerings · Black</span></div><span class="tag solid">黑底</span></div>
+        <p>据《仪礼》《礼记》复原「揖让—献—酢—酬」四幕动画，每幕双语解说。自带纯黑背景。</p><span class="arrow">↗</span>
+      </a>
+      <a class="card" href="酒动画 透明底.html" target="_blank" rel="noopener">
+        <div class="card-top"><div><h3>一献之礼 · 透明底</h3><span class="en">The Rite · Overlay</span></div><span class="tag trans">透明底</span></div>
+        <p>同上，背景全透明，可叠加在展柜实拍或三维场景之上。</p><span class="arrow">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-hd"><span class="group-no">03</span><h2>三维展品</h2><span class="en">3D Exhibits</span></div>
+    <div class="grid">
+      <a class="card feature" href="展品3d展示模型/index.html" target="_blank" rel="noopener">
+        <div class="ftext">
+          <h3>27 件真实建模展品</h3>
+          <span class="en">Bronze Artifacts in 3D</span>
+          <p>27 件高精度 GLB 模型，支持拖动旋转、滚轮/双指缩放、双击复位与自动旋转，透明画布适配任意展陈背景。</p>
+        </div>
+        <div class="fmeta">
+          <span class="chip">多友鼎</span><span class="chip">大克鼎</span><span class="chip">晋侯鸟尊</span>
+          <span class="chip">伯矩鬲</span><span class="chip">虢季子白盘</span><span class="chip">……等 27 件</span>
+        </div>
+        <span class="arrow">↗</span>
+      </a>
+    </div>
+  </section>
+
+  <div class="tips">
+    <h4>交给下一位同学 · 集成须知</h4>
+    <ul>
+      <li>所有页面按 <code>900×1200</code>（3:4 竖版）等比缩放；贴入 3D 展厅时建议 iframe 也保持 3:4，画面自动适配不溢出。</li>
+      <li><strong>透明底页面</strong>（答题、抽卡、邀请函、宴会记忆透明底、酒动画透明底、全部 3D 展品）用 <code>allowtransparency="true"</code> + <code>background:transparent</code> 的 iframe 叠加在场景之上。</li>
+      <li><strong>黑底页面</strong>（酒动画黑底、宴会记忆黑底）自带纯黑背景，作为独立展项全屏播放即可。</li>
+      <li>本地预览或部署必须通过 <code>http(s)://</code>（如 <code>python -m http.server 8080</code>），<strong>不要双击 HTML</strong>，否则 3D 展品无法加载 GLB。</li>
+      <li>请勿单独移动 HTML：<code>images/</code>、<code>js/</code>、<code>models/</code>、<code>js/draco/</code> 均为相对路径依赖。文件名含中文与空格，勿随意改名。</li>
+      <li>详细嵌入代码与排错见 <a href="集成说明.html" target="_blank" rel="noopener">《集成说明》</a>。</li>
+    </ul>
+  </div>
+
+  <footer>WESTERN ZHOU DIGITAL GALLERY · INTERACTIVE EXHIBIT PACKAGE</footer>
+</div>
+</body>
+</html>

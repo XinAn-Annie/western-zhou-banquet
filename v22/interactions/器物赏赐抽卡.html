@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>西周赏赐器物 · 抽卡小游戏（翻卡对比版）</title>
+
+  <style>
+    /* ============================================================
+       西周赏赐器物抽卡 · 翻卡对比版
+       ★ 与 xi-zhou-reward-draw.html 内容一致，区别：
+         1) 布局：抽卡交互区占据下方整个布局（全宽卡片）；
+         2) 正面 = 抽卡交互区，背面 = 器物详情与介绍；
+         3) 点击抽取 → 整卡绕垂直中轴翻转 1.5 圈，最后停在背面；
+         4) 鼎线稿静态展示，不做任何动效。
+       ★ 等比缩放 + 排版锁定：整页按 900×1200（3:4 竖版）设计画布排版，
+         用纯 CSS 变量 --u 作为设计基准长度单位（随视口实时等比计算），
+         所有尺寸写成 calc(N * var(--u))。vw/vh 由浏览器实时计算，缩放
+         窗口/预览面板时整页等比放大或缩小、内部排版与 3:4 比例始终不变，
+         行为与答题页的 vw/vh 响应式一致，且不依赖 JS resize 监听。
+       ★ 沿用玻璃展柜规范：全透明底、半透明毛玻璃铭牌、calc(2 * var(--u)) 统一金边、
+         零投影、宋体+Georgia、纯触控无 hover、350ms 冷却、双语全覆盖。
+       ============================================================ */
+    :root {
+      --u: min(0.111111vw, 0.083333vh);   /* 设计基准单位：随视口实时等比缩放 */
+      --glass:        rgba(21, 17, 14, 0.80);
+      --glass-soft:   rgba(21, 17, 14, 0.70);
+      --gold-line:    #e8c86f;
+      --gold-hair:    rgba(240, 206, 116, 0.52);
+      --gold:         #f6dc8c;
+      --gold-lit:     #fff0b8;
+      --gold-glow:    rgba(246, 220, 140, 0.42);
+      --white:        #ffffff;
+      --text-zh:      #fbf3de;
+      --text-muted:   #f0e8d0;
+      --font-serif: "Songti SC", "STSong", "SimSun", Georgia, serif;
+      --font-en:    Georgia, "Times New Roman", serif;
+      --radius:     calc(12 * var(--u));
+      --radius-sm:   calc(6 * var(--u));
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background: transparent;
+      background-color: transparent;
+    }
+    body {
+      color: var(--white);
+      font-family: var(--font-serif);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    /* ---------- 视口：全屏容器，透明，仅负责等比居中 ---------- */
+    .viewport {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;       /* 容器透传，舞台内部 UI 自主接收 */
+    }
+    /* ---------- 设计画布 900×1200（3:4 竖版），尺寸全部由 --u 推导 ----------
+       --u 在 :root 定义为 min(0.111111vw, 0.083333vh)，随视口实时等比计算；
+       缩放窗口/预览时整页等比变化、比例与内部排版不变。 */
+    .stage {
+      position: relative;
+      display: flex;              /* 让内部主体(720x960)居中 */
+      width: calc(900 * var(--u));
+      height: calc(1200 * var(--u));
+      flex: 0 0 auto;
+      pointer-events: auto;
+      touch-action: manipulation;
+    }
+
+    /* ---------- 主容器：全透明，仅做布局 ---------- */
+    .reward-game {
+      position: relative;
+      width: calc(720 * var(--u));
+      height: calc(960 * var(--u));   /* 标题牌 + 抽卡卡片 整体严格 3:4 */
+      margin: auto;                    /* 在舞台中居中 */
+      display: flex;
+      flex-direction: column;
+      gap: calc(22 * var(--u));
+      padding: 0;
+      flex: 0 0 auto;
+    }
+
+    /* ---------- 顶部标题牌 ---------- */
+    .game-header {
+      position: relative;
+      flex: 0 0 auto;
+      width: calc(720 * var(--u));
+      padding: calc(20 * var(--u)) calc(26 * var(--u));
+      text-align: center;
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+      backdrop-filter: blur(calc(10 * var(--u)));
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius);
+    }
+    .game-header::before {
+      content: "";
+      position: absolute;
+      inset: calc(5 * var(--u));
+      border: calc(1 * var(--u)) solid var(--gold-hair);
+      border-radius: calc(8 * var(--u));
+      pointer-events: none;
+    }
+    .header-top {
+      position: relative;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: calc(16 * var(--u));
+      margin-bottom: calc(6 * var(--u));
+    }
+    .eyebrow {
+      margin: 0;
+      font-family: var(--font-en);
+      font-size: calc(13 * var(--u));
+      letter-spacing: calc(6 * var(--u));
+      color: var(--gold);
+      text-shadow: 0 0 calc(10 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.9);
+    }
+    .quiz-progress {
+      flex: 0 0 auto;
+      font-size: calc(13 * var(--u));
+      letter-spacing: calc(1.5 * var(--u));
+      color: var(--gold);
+      white-space: nowrap;
+      text-shadow: 0 0 calc(10 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0,0,0,.9);
+    }
+    .game-title {
+      position: relative;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: calc(32 * var(--u));
+      font-weight: 700;
+      line-height: 1.3;
+      letter-spacing: calc(5 * var(--u));
+      color: var(--white);
+      text-shadow: 0 0 calc(16 * var(--u)) rgba(255,236,190,.30), 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.95);
+    }
+    .game-subtitle {
+      position: relative;
+      margin: calc(7 * var(--u)) 0 0;
+      font-family: var(--font-en);
+      font-size: calc(17 * var(--u));
+      line-height: 1.4;
+      letter-spacing: calc(3 * var(--u));
+      color: var(--gold);
+      text-shadow: 0 0 calc(12 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+
+    /* ============================================================
+       全宽翻转卡片：
+       .flip-card 提供透视景深；.flip-inner 绕 Y 轴翻转（纯净 3D 容器，
+       不含 backdrop-filter/overflow，避免 preserve-3d 被强制扁平化）；
+       正/反两面 backface 隐藏，转任意角度都只有一面朝向观众。
+       ============================================================ */
+    .flip-card {
+      position: relative;
+      flex: 1 1 auto;                 /* 高度 = 整体960u - 标题牌 - gap，交互区相应缩短 */
+      min-height: 0;
+      width: calc(720 * var(--u));
+      perspective: calc(1600 * var(--u));
+      -webkit-perspective: calc(1600 * var(--u));
+    }
+    .flip-inner {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transform: rotateY(0deg);
+      transition: transform .8s cubic-bezier(.5,.02,.25,1);
+      will-change: transform;
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      padding: calc(18 * var(--u)) calc(24 * var(--u)) calc(20 * var(--u));
+      /* 翻转面不叠加 backdrop-filter：Chromium 下滤镜会让 backface 隐藏失效、
+         导致背面透出；背景本身已是半透明深色，通透感保留，3D 翻转更可靠 */
+      background: var(--glass);
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius);
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+    }
+    /* 翻转过程中隐藏两面内容：只留卡片框在转，转到位后再淡入 */
+    .flip-face > * { transition: opacity .16s ease; }
+    .flip-inner.is-flipping .flip-face > * { opacity: 0; }
+    .flip-face::before {
+      content: "";
+      position: absolute;
+      inset: calc(5 * var(--u));
+      border: calc(1 * var(--u)) solid var(--gold-hair);
+      border-radius: calc(8 * var(--u));
+      pointer-events: none;
+    }
+    /* 新金线边框自带双线，隐藏原内细线，避免细线交叠 */
+    .flip-face--front::before,
+    .flip-face--back::before { display: none; }
+    /* 交互区边框：按用户提供的线稿图提取为透明金线 PNG，
+       颜色统一为页面金线色 #e8c86f；四角回纹与外框本为一体，天然衔接。 */
+    .bronze-frame {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      filter: brightness(1.28) saturate(1.05);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .flip-face > *:not(.bronze-frame) {
+      position: relative;
+      z-index: 1;
+    }
+    /* 正面：抽卡交互区（占据整个下方布局） */
+    .flip-face--front {
+      transform: rotateY(0deg);
+      display: flex;
+      flex-direction: column;
+    }
+    /* 背面：器物详情与介绍（预先转 180°，翻转后朝前） */
+    .flip-face--back {
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+    }
+    /* 金线边框与内容之间留白，避免标题、底部英文贴边 */
+    .flip-face--front,
+    .flip-face--back {
+      padding: calc(34 * var(--u)) calc(40 * var(--u)) calc(36 * var(--u));
+    }
+
+    .zone-title {
+      position: relative;
+      margin: 0 0 calc(14 * var(--u));
+      font-family: var(--font-serif);
+      font-size: calc(18 * var(--u));
+      letter-spacing: calc(3 * var(--u));
+      color: var(--text-zh);
+      text-align: center;
+      text-shadow: 0 0 calc(10 * var(--u)) rgba(255,236,190,.28), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .zone-title span {
+      display: block;
+      margin-top: calc(5 * var(--u));
+      font-family: var(--font-en);
+      font-size: calc(15 * var(--u));
+      letter-spacing: calc(2 * var(--u));
+      color: var(--gold);
+      opacity: .95;
+    }
+
+    /* ---------- 正面：鼎线稿（静态，无动效） ---------- */
+    .seal-stage {
+      position: relative;
+      width: calc(350 * var(--u));   /* 鼎线稿继续放大 */
+      aspect-ratio: 1 / 1;
+      margin: auto auto calc(58 * var(--u));  /* 按钮继续下移 */
+      background: transparent;       /* 去掉背景与边框，只留线稿 */
+    }
+    .seal-static {
+      position: absolute;
+      inset: 0;                      /* 线稿铺满容器，尽量放大 */
+      background-image: url('images/ding-transparent.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      filter: drop-shadow(0 0 calc(6 * var(--u)) rgba(217,180,90,.35));  /* 颜色与其他器物图一致，仅保留同色淡光 */
+    }
+
+    /* ---------- 正面：金色抽卡按钮 ---------- */
+    .draw-btn {
+      display: block;
+      width: calc(340 * var(--u));
+      min-height: calc(68 * var(--u));
+      margin: 0 auto;
+      padding: calc(10 * var(--u)) calc(18 * var(--u));
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+      backdrop-filter: blur(calc(10 * var(--u)));
+      color: var(--gold);
+      font-family: var(--font-serif);
+      font-size: calc(24 * var(--u));
+      font-weight: 700;
+      letter-spacing: calc(3 * var(--u));
+      cursor: pointer;
+      text-shadow: 0 0 calc(14 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.9);
+      transition: opacity .2s ease, transform .12s ease;
+    }
+    .draw-btn .draw-btn-en {
+      display: block;
+      margin-top: calc(4 * var(--u));
+      font-family: var(--font-en);
+      font-size: calc(15 * var(--u));
+      font-weight: 400;
+      letter-spacing: calc(2 * var(--u));
+      color: var(--gold);
+      opacity: .95;
+    }
+    .draw-btn:active:not(:disabled) { transform: scale(.99); }
+    .draw-btn:focus-visible { outline: calc(2 * var(--u)) solid var(--gold-lit); outline-offset: calc(3 * var(--u)); }
+    .draw-btn:disabled { opacity: .5; cursor: default; }
+
+    .draw-note {
+      position: relative;
+      margin: auto 0 0;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: calc(14 * var(--u));
+      letter-spacing: calc(2 * var(--u));
+      color: var(--text-muted);
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .en-sub {
+      display: block;
+      margin-top: calc(5 * var(--u));
+      font-family: var(--font-en);
+      font-size: calc(13 * var(--u));
+      font-weight: 400;
+      letter-spacing: calc(2 * var(--u));
+      color: var(--gold);
+      opacity: .95;
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+
+    /* ---------- 背面：器物详情 ---------- */
+    .panel-body {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .reward-detail { position: relative; }
+
+    /* 4:3 图片框 */
+    .reward-image-wrap {
+      position: relative;
+      width: calc(240 * var(--u));
+      aspect-ratio: 4 / 3;
+      margin: 0 auto calc(12 * var(--u));
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: rgba(8, 8, 8, 0.35);
+    }
+    .reward-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .image-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(8 * var(--u));
+      background:
+        repeating-linear-gradient(45deg,
+          rgba(21,17,14,.78), rgba(21,17,14,.78) calc(9 * var(--u)),
+          rgba(26,21,16,.78) calc(9 * var(--u)), rgba(26,21,16,.78) calc(18 * var(--u)));
+    }
+    .placeholder-mark {
+      font-size: calc(22 * var(--u));
+      line-height: 1;
+      color: var(--gold-line);
+      text-shadow: 0 0 calc(10 * var(--u)) var(--gold-glow);
+    }
+    .placeholder-name {
+      font-family: var(--font-serif);
+      font-size: calc(20 * var(--u));
+      letter-spacing: calc(4 * var(--u));
+      color: var(--text-zh);
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .placeholder-en {
+      font-family: var(--font-en);
+      font-size: calc(14 * var(--u));
+      letter-spacing: calc(2 * var(--u));
+      color: var(--gold);
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .placeholder-tip {
+      font-family: var(--font-en);
+      font-size: calc(12 * var(--u));
+      letter-spacing: calc(2 * var(--u));
+      color: var(--text-muted);
+    }
+
+    .reward-name-zh {
+      position: relative;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: calc(28 * var(--u));
+      font-weight: 700;
+      letter-spacing: calc(5 * var(--u));
+      color: var(--gold);
+      text-align: center;
+      text-shadow: 0 0 calc(18 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(10 * var(--u)) rgba(0,0,0,.95);
+    }
+    .reward-name-en {
+      position: relative;
+      margin: calc(6 * var(--u)) 0 0;
+      font-family: var(--font-en);
+      font-size: calc(17 * var(--u));
+      letter-spacing: calc(2 * var(--u));
+      color: var(--text-zh);
+      text-align: center;
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .detail-divider {
+      position: relative;
+      height: calc(1 * var(--u));
+      max-width: calc(340 * var(--u));
+      margin: calc(12 * var(--u)) auto;
+      background: linear-gradient(90deg, transparent, var(--gold-line), transparent);
+    }
+    .reward-desc-zh {
+      position: relative;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: calc(17 * var(--u));
+      line-height: 1.8;
+      letter-spacing: calc(1 * var(--u));
+      color: var(--text-zh);
+      text-align: center;
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+    .reward-desc-en {
+      position: relative;
+      max-width: calc(520 * var(--u));   /* 长翻译左右留白，避免贴边 */
+      margin: calc(8 * var(--u)) auto 0;
+      font-family: var(--font-en);
+      font-size: calc(14 * var(--u));
+      line-height: 1.6;
+      color: var(--text-muted);
+      text-align: center;
+      text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.95);
+    }
+
+    /* ---------- 背面：再抽一次（翻回正面，便于重复体验） ---------- */
+    .again-btn {
+      display: block;
+      flex: 0 0 auto;
+      margin: calc(12 * var(--u)) auto calc(36 * var(--u));
+      min-height: calc(50 * var(--u));
+      padding: calc(8 * var(--u)) calc(30 * var(--u));
+      border: calc(2 * var(--u)) solid var(--gold-line);
+      border-radius: var(--radius);
+      background: var(--glass);
+      -webkit-backdrop-filter: blur(calc(10 * var(--u)));
+      backdrop-filter: blur(calc(10 * var(--u)));
+      color: var(--gold);
+      font-family: var(--font-serif);
+      font-size: calc(19 * var(--u));
+      font-weight: 600;
+      letter-spacing: calc(3 * var(--u));
+      cursor: pointer;
+      text-shadow: 0 0 calc(14 * var(--u)) var(--gold-glow), 0 calc(2 * var(--u)) calc(8 * var(--u)) rgba(0,0,0,.9);
+      transition: opacity .2s ease, transform .12s ease;
+    }
+    .again-btn .en-sub { margin-top: calc(3 * var(--u)); font-size: calc(12 * var(--u)); font-weight: 500; }
+    .again-btn:active:not(:disabled) { transform: scale(.99); }
+    .again-btn:focus-visible { outline: calc(2 * var(--u)) solid var(--gold-lit); outline-offset: calc(3 * var(--u)); }
+    .again-btn:disabled { opacity: .5; cursor: default; }
+
+    /* ---------- 减少动效偏好：翻转改为瞬时 ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      .flip-inner { transition-duration: .01ms; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="viewport">
+    <div class="stage" id="stage">
+      <div class="reward-game">
+        <!-- 标题牌：与对比页一致 -->
+        <header class="game-header">
+          <div class="header-top">
+            <p class="eyebrow">WESTERN ZHOU · TASTE OF HISTORY</p>
+            <span class="quiz-progress">赏赐之礼 · Rewards of Rites</span>
+          </div>
+          <h1 class="game-title">西周赏赐 · 器物之赐</h1>
+          <p class="game-subtitle">Rewards of the Western Zhou · Gifts of Vessels</p>
+        </header>
+
+        <!-- 全宽翻转卡片：正面抽卡 / 背面详情 -->
+        <div class="flip-card">
+          <div class="flip-inner" id="flipInner">
+
+            <!-- ============ 正面：抽卡交互区（占下方整个布局） ============ -->
+            <section class="flip-face flip-face--front">
+              <!-- 交互区边框：参考线稿提取为透明金线，四角与外框一体衔接 -->
+              <img class="bronze-frame" src="images/gold-frame.png" alt="" />
+
+              <h2 class="zone-title">抽卡交互区<span>Draw</span></h2>
+
+              <!-- 鼎线稿：静态展示，无动效 -->
+              <div class="seal-stage" aria-hidden="true">
+                <div class="seal-static"></div>
+              </div>
+
+              <button class="draw-btn" id="drawBtn" type="button">
+                <span id="drawBtnLabel">抽取赏赐</span>
+                <span class="draw-btn-en" id="drawBtnEn">Draw Reward</span>
+              </button>
+
+              <p class="draw-note">
+                一赐一物，皆有所自
+                <span class="en-sub">Every gift has its own story</span>
+              </p>
+            </section>
+
+            <!-- ============ 背面：器物详情与介绍 ============ -->
+            <section class="flip-face flip-face--back">
+              <!-- 器物详情同样使用金线边框 -->
+              <img class="bronze-frame" src="images/gold-frame.png" alt="" />
+
+              <h2 class="zone-title">器物详情<span>Reward Details</span></h2>
+
+              <div class="panel-body">
+                <div class="reward-detail" id="rewardDetail" aria-live="polite">
+                  <div class="reward-image-wrap">
+                    <img class="reward-image" id="rewardImage" alt="" />
+                    <div class="image-placeholder" id="imagePlaceholder">
+                      <span class="placeholder-mark">◇</span>
+                      <span class="placeholder-name" id="placeholderName">封赏未启</span>
+                      <span class="placeholder-en" id="placeholderEn">Reward Not Yet Revealed</span>
+                      <span class="placeholder-tip">Image Placeholder</span>
+                    </div>
+                  </div>
+                  <h3 class="reward-name-zh" id="rewardNameZh"></h3>
+                  <p class="reward-name-en" id="rewardNameEn"></p>
+                  <div class="detail-divider" aria-hidden="true"></div>
+                  <p class="reward-desc-zh" id="rewardDescZh"></p>
+                  <p class="reward-desc-en" id="rewardDescEn"></p>
+                </div>
+              </div>
+
+              <button class="again-btn" id="againBtn" type="button">
+                再抽一次
+                <span class="en-sub">Draw Again</span>
+              </button>
+            </section>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★
+         rewards 数组 —— 与对比页完全一致
+         ★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★★ */
+      var rewards = [
+        {
+          id: 'cowrie',
+          nameZh: '海贝',
+          nameEn: 'Cowrie Shells',
+          img: './images/cowrie.webp',
+          descZh: '财富之赐。海贝可在特定的经济与礼赠环境中具有财富意义。',
+          descEn: 'A gift of wealth. Cowrie shells carried economic and ceremonial value in certain contexts.'
+        },
+        {
+          id: 'chariot',
+          nameZh: '车马',
+          nameEn: 'Chariot and Horses',
+          img: './images/chariot.webp',
+          descZh: '贵族生活与军事活动的重要资源，亦可成为王室嘉奖的赐物。',
+          descEn: 'Important resources in aristocratic life and warfare, bestowed as marks of royal recognition.'
+        },
+        {
+          id: 'bow',
+          nameZh: '弓矢',
+          nameEn: 'Bow and Arrows',
+          img: './images/bow-arrows.webp',
+          descZh: '与军事能力和贵族身份密切相关，见于虢季子白盘的赏赐记录。',
+          descEn: 'Closely connected with military service and aristocratic identity, these appear among the rewards recorded on the Guo Ji Zibai Pan.'
+        },
+        {
+          id: 'axe',
+          nameZh: '斧钺',
+          nameEn: 'Axe and Yue',
+          img: './images/axe.webp',
+          descZh: '在特定礼制语境中，可以象征军事权力与受赐者的责任。',
+          descEn: 'In certain ceremonial contexts, an axe could symbolise military authority and the responsibilities entrusted to its recipient.'
+        }
+      ];
+
+      /* ---------- DOM 引用 ---------- */
+      var drawBtn      = document.getElementById('drawBtn');
+      var drawBtnLabel = document.getElementById('drawBtnLabel');
+      var drawBtnEn    = document.getElementById('drawBtnEn');
+      var againBtn     = document.getElementById('againBtn');
+      var flipInner    = document.getElementById('flipInner');
+      var rewardImage  = document.getElementById('rewardImage');
+      var imageHolder  = document.getElementById('imagePlaceholder');
+      var holderName   = document.getElementById('placeholderName');
+      var holderEn     = document.getElementById('placeholderEn');
+      var nameZhEl     = document.getElementById('rewardNameZh');
+      var nameEnEl     = document.getElementById('rewardNameEn');
+      var descZhEl     = document.getElementById('rewardDescZh');
+      var descEnEl     = document.getElementById('rewardDescEn');
+
+      var BTN_ZH = '抽取赏赐';
+      var BTN_EN = 'Draw Reward';
+      var LOAD_ZH = '正在抽取…';
+      var LOAD_EN = 'Drawing Reward…';
+      var CLICK_COOLDOWN = 350;
+      var FLIP_DEG = 540;         /* 1.5 圈：540° ≡ 180° → 停在背面 */
+      var FLIP_MS  = 820;         /* 与 CSS transition .8s 对齐 */
+
+      var locked = false;
+      var lastClickAt = 0;
+      var restoreTimer = null;
+      var angle = 0;
+
+      function showRealImage() {
+        rewardImage.style.display = 'block';
+        imageHolder.style.display = 'none';
+      }
+      function showPlaceholder() {
+        rewardImage.style.display = 'none';
+        imageHolder.style.display = 'flex';
+      }
+      function setRewardImage(reward) {
+        holderName.textContent = reward.nameZh;
+        holderEn.textContent   = reward.nameEn;
+        rewardImage.alt = reward.nameZh;
+        showPlaceholder();
+        rewardImage.onload = showRealImage;
+        rewardImage.onerror = showPlaceholder;
+        rewardImage.src = reward.img;
+        if (rewardImage.complete && rewardImage.naturalWidth > 0) showRealImage();
+      }
+
+      /** 填充背面详情（翻转前完成，翻过来即清晰呈现） */
+      function fillReward(reward) {
+        nameZhEl.textContent = reward.nameZh;
+        nameEnEl.textContent = reward.nameEn;
+        descZhEl.textContent = reward.descZh;
+        descEnEl.textContent = reward.descEn;
+        setRewardImage(reward);
+      }
+
+      /** 旋转卡片：每次 +540°，在正面(0)与背面(180)间交替 */
+      function rotateCard() {
+        angle += FLIP_DEG;
+        flipInner.classList.add('is-flipping');           /* 翻转中隐藏两面内容 */
+        flipInner.style.transform = 'rotateY(' + angle + 'deg)';
+      }
+
+      function drawReward() {
+        var now = Date.now();
+        if (locked || (now - lastClickAt) < CLICK_COOLDOWN) return;
+        lastClickAt = now;
+
+        locked = true;
+        drawBtn.disabled = true;
+        drawBtnLabel.textContent = LOAD_ZH;
+        drawBtnEn.textContent = LOAD_EN;
+
+        var reward = rewards[Math.floor(Math.random() * rewards.length)];
+        fillReward(reward);
+        rotateCard();
+
+        window.clearTimeout(restoreTimer);
+        restoreTimer = window.setTimeout(function () {
+          drawBtnLabel.textContent = BTN_ZH;
+          drawBtnEn.textContent = BTN_EN;
+          drawBtn.disabled = false;
+          locked = false;
+          flipInner.classList.remove('is-flipping');       /* 翻到位，内容淡入 */
+        }, FLIP_MS);
+      }
+
+      /** 再抽一次：翻回正面 */
+      function flipBack() {
+        if (locked) return;
+        locked = true;
+        rotateCard();
+        window.clearTimeout(restoreTimer);
+        restoreTimer = window.setTimeout(function () {
+          locked = false;
+          flipInner.classList.remove('is-flipping');       /* 翻到位，内容淡入 */
+        }, FLIP_MS);
+      }
+
+      drawBtn.addEventListener('click', drawReward);
+      againBtn.addEventListener('click', flipBack);
+    })();
+  </script>
+</body>
+</html>

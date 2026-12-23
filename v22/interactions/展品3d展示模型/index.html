@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>西周青铜展品 · 交互观察目录</title>
+  <style>
+    :root {
+      --gold: #e8c86f;
+      --gold-hi: #f6dc8c;
+      --gold-line: rgba(240, 206, 116, .68);
+      --glass: rgba(18, 13, 9, .5);
+      --text: #f8eed6;
+      --muted: rgba(250, 238, 212, .74);
+      --font-zh: "Songti SC", "SimSun", "Noto Serif SC", serif;
+      --font-en: Georgia, "Times New Roman", serif;
+      --u: min(0.111111vw, 0.083333vh);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: transparent; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh;
+      display: flex; align-items: flex-start; justify-content: center;
+      font-family: var(--font-zh); color: var(--text);
+      background-attachment: fixed;
+    }
+    .wrap { position: relative; width: calc(1000 * var(--u)); max-width: 94vw; padding: calc(48 * var(--u)) 0 calc(60 * var(--u)); }
+    h1 { margin: 0; text-align: center; font-size: calc(38 * var(--u)); font-weight: 600; letter-spacing: calc(8 * var(--u)); color: var(--gold-hi); text-shadow: 0 2px 12px rgba(0,0,0,.9); }
+    .sub { margin: calc(10 * var(--u)) 0 0; text-align: center; font-family: var(--font-en); font-size: calc(14 * var(--u)); letter-spacing: calc(2 * var(--u)); color: var(--muted); text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+    .chapter { margin-top: calc(40 * var(--u)); }
+    .chapter h2 { margin: 0 0 calc(18 * var(--u)); font-size: calc(22 * var(--u)); font-weight: 600; letter-spacing: calc(3 * var(--u)); color: var(--gold); text-shadow: 0 2px 10px rgba(0,0,0,.9); }
+    .chapter h2 span { display: inline-block; margin-left: calc(14 * var(--u)); font-family: var(--font-en); font-size: calc(13 * var(--u)); font-weight: 400; letter-spacing: calc(1 * var(--u)); color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(14 * var(--u)); }
+    a.card {
+      display: flex; flex-direction: column; justify-content: center; min-height: calc(86 * var(--u));
+      padding: calc(12 * var(--u)) calc(14 * var(--u));
+      border: calc(1 * var(--u)) solid var(--gold-line); border-radius: calc(6 * var(--u));
+      background: var(--glass); -webkit-backdrop-filter: blur(calc(8 * var(--u))); backdrop-filter: blur(calc(8 * var(--u)));
+      color: var(--text); text-decoration: none; transition: background .2s ease, border-color .2s ease;
+    }
+    a.card:hover, a.card:focus-visible { background: rgba(217,180,90,.16); border-color: var(--gold); outline: none; }
+    .card .zh { font-size: calc(17 * var(--u)); letter-spacing: calc(1 * var(--u)); }
+    .card .en { display: block; margin-top: calc(6 * var(--u)); font-family: var(--font-en); font-size: calc(11 * var(--u)); color: var(--muted); }
+    .note { margin-top: calc(44 * var(--u)); text-align: center; font-size: calc(13 * var(--u)); line-height: 1.8; color: var(--muted); text-shadow: 0 2px 8px rgba(0,0,0,.9); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>西周青铜展品</h1>
+    <p class="sub">Interactive Bronze Artefacts · 点击展品进入交互观察</p>
+      <section class="chapter">
+        <h2>第一篇章 · 吉金有约<span>Chapter I · Bronze Covenant</span></h2>
+        <div class="grid">
+        <a class="card" href="多友鼎.html">
+          <span class="zh">多友鼎</span>
+          <span class="en">Duo You Ding</span>
+        </a>
+        <a class="card" href="康侯簋.html">
+          <span class="zh">康侯簋</span>
+          <span class="en">Kang Hou Gui</span>
+        </a>
+        <a class="card" href="虢季子白盘.html">
+          <span class="zh">虢季子白盘</span>
+          <span class="en">Guoji Zibai Pan</span>
+        </a>
+        <a class="card" href="邢侯簋.html">
+          <span class="zh">邢侯簋</span>
+          <span class="en">Xing Hou Gui</span>
+        </a>
+        </div>
+      </section>
+      <section class="chapter">
+        <h2>第三篇章 · 钟鼎嘉宴<span>Chapter III · Bronze Banquet</span></h2>
+        <div class="grid">
+        <a class="card" href="兽面纹铜尊.html">
+          <span class="zh">兽面纹铜尊</span>
+          <span class="en">Taotie-pattern Bronze Zun</span>
+        </a>
+        <a class="card" href="晋侯鸟尊.html">
+          <span class="zh">晋侯鸟尊</span>
+          <span class="en">Bird-shaped Zun of Jin</span>
+        </a>
+        <a class="card" href="玉柄.html">
+          <span class="zh">玉柄</span>
+          <span class="en">Jade Handle</span>
+        </a>
+        <a class="card" href="豫角.html">
+          <span class="zh">豫角</span>
+          <span class="en">Yu Jue</span>
+        </a>
+        <a class="card" href="克盉.html">
+          <span class="zh">克盉</span>
+          <span class="en">Ke He</span>
+        </a>
+        <a class="card" href="逨盉.html">
+          <span class="zh">逨盉</span>
+          <span class="en">Lai He</span>
+        </a>
+        <a class="card" href="逨盘.html">
+          <span class="zh">逨盘</span>
+          <span class="en">Lai Pan</span>
+        </a>
+        <a class="card" href="克罍.html">
+          <span class="zh">克罍</span>
+          <span class="en">Ke Lei</span>
+        </a>
+        <a class="card" href="小臣单觯.html">
+          <span class="zh">小臣单觯</span>
+          <span class="en">Xiaochen Dan Zhi</span>
+        </a>
+        <a class="card" href="索諆爵.html">
+          <span class="zh">索諆爵</span>
+          <span class="en">Suoqi Jue</span>
+        </a>
+        <a class="card" href="大克鼎.html">
+          <span class="zh">大克鼎</span>
+          <span class="en">Dake Ding</span>
+        </a>
+        <a class="card" href="颂鼎.html">
+          <span class="zh">颂鼎</span>
+          <span class="en">Song Ding</span>
+        </a>
+        <a class="card" href="伯矩鬲.html">
+          <span class="zh">伯矩鬲</span>
+          <span class="en">Boju Li</span>
+        </a>
+        <a class="card" href="噩侯铜簋.html">
+          <span class="zh">噩侯铜簋</span>
+          <span class="en">Ehou Bronze Gui</span>
+        </a>
+        <a class="card" href="应国窃曲纹铜簠.html">
+          <span class="zh">应国窃曲纹铜簠</span>
+          <span class="en">Ququ-pattern Bronze Fu</span>
+        </a>
+        <a class="card" href="曲柄铜匕.html">
+          <span class="zh">曲柄铜匕</span>
+          <span class="en">Curved-handle Bronze Bi</span>
+        </a>
+        <a class="card" href="波曲纹铜鼎.html">
+          <span class="zh">波曲纹铜鼎</span>
+          <span class="en">Wave-pattern Bronze Ding</span>
+        </a>
+        <a class="card" href="直棱纹铜簋.html">
+          <span class="zh">直棱纹铜簋</span>
+          <span class="en">Ribbed Bronze Gui</span>
+        </a>
+        <a class="card" href="史颂鼎.html">
+          <span class="zh">史颂鼎</span>
+          <span class="en">Shisong Ding</span>
+        </a>
+        <a class="card" href="效卣.html">
+          <span class="zh">效卣</span>
+          <span class="en">Xiao You</span>
+        </a>
+        <a class="card" href="海贝.html">
+          <span class="zh">海贝</span>
+          <span class="en">Cowrie Shell</span>
+        </a>
+        <a class="card" href="铜镞.html">
+          <span class="zh">铜镞</span>
+          <span class="en">Bronze Arrowhead</span>
+        </a>
+        <a class="card" href="镂空铜钺.html">
+          <span class="zh">镂空铜钺</span>
+          <span class="en">Openwork Bronze Yue</span>
+        </a>
+        </div>
+      </section>
+    <p class="note">拖动旋转 · 滚轮 / 双指缩放 · 双击复位<br />请通过预览面板或本地服务打开，勿直接双击 HTML</p>
+  </div>
+</body>
+</html>

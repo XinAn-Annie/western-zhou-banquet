@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一席入铭 · 我的宴会记忆 | My Memory of the Feast</title>
+  <style>
+  *{box-sizing:border-box}
+  :root{color-scheme:light;--ink:#221811;--red:#862f25;--paper:#e8d4af;--gold:#b58a54;--muted:#715239;--dark:#231913;--serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;--en:Georgia,"Times New Roman",serif;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.63' numOctaves='4' stitchTiles='stitch' seed='23'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");--torn:polygon(.3% 1.1%,6% .5%,10% 1.15%,15% .15%,22% .8%,28% .2%,33% .9%,40% .3%,46% .8%,52% .2%,60% .7%,67% .1%,74% .8%,80% .3%,86% 1%,92% .2%,99.5% .6%,100% 11%,99.6% 23%,99.9% 36%,99.55% 52%,100% 67%,99.5% 81%,100% 92%,99.4% 99.3%,94% 98.9%,88% 99.7%,81% 99.2%,74% 100%,67% 99.4%,59% 99.9%,52% 99.2%,45% 99.7%,39% 99.15%,32% 100%,24% 99.45%,17% 99.8%,10% 99.15%,.4% 99.8%,0 88%,.4% 76%,.1% 63%,.5% 50%,0 37%,.5% 25%,0 13%);}
+  html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent;color:var(--ink);font-family:var(--serif)}
+  button{font:inherit}
+  .viewport{height:100%;display:grid;place-items:center;padding:clamp(8px,2vh,18px) clamp(5px,1.8vw,20px)}
+  .stage{width:min(100%,1270px);height:min(100%,780px);min-height:0;position:relative;filter:drop-shadow(0 14px 28px #100905a2)}
+  .memory-game{position:relative;width:100%;height:100%;isolation:isolate}
+  .screen{position:absolute;inset:0;display:none;overflow:hidden;background:#e9d5b1;clip-path:var(--torn);isolation:isolate}
+  .screen.is-active{display:block}
+  .screen.is-in{animation:openPaper .62s cubic-bezier(.15,.7,.25,1) both}
+  @keyframes openPaper{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:none}}
+  .screen:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 42% 30%,#f2e7cb 0%,transparent 77%),linear-gradient(103deg,#8c57251c,transparent 11%,transparent 89%,#8d63375c),var(--grain);background-size:auto,auto,195px;pointer-events:none}
+  .screen:after{content:"";position:absolute;inset:1.5%;pointer-events:none;border:1px solid #9a6d3c47;z-index:5}
+  .eyebrow{display:flex;align-items:center;gap:12px;color:#742e24;margin:0;font:600 13px/1.2 var(--serif);letter-spacing:.22em}
+  .eyebrow:before{content:"";width:20px;flex-shrink:0;height:2px;background:#a65a3c}
+  .eyebrow-en{font:10px/1.3 var(--en);letter-spacing:.12em;color:#77553c}
+  .brand-title{height:29px;display:block;width:auto;filter:brightness(.7) sepia(.25);margin-bottom:10px}
+  .main-title{font:900 clamp(34px,4.15vw,62px)/1.07 var(--serif);letter-spacing:.03em;margin:19px 0 0;color:#281b13}
+  .main-title-en{display:block;font:600 clamp(17px,1.95vw,29px)/1.18 var(--en);letter-spacing:.02em;margin-top:8px;color:#693828}
+  .chapter-note{font:11px/1.5 var(--en);letter-spacing:.14em;color:#6b482d}
+  .paper-rule{height:1px;background:#8b674c73;flex-shrink:0}
+  .museum-cta{appearance:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:57px;min-width:190px;padding:8px 25px;background:#862e24;color:#f8eaca;border:0;box-shadow:inset 0 0 0 1px #b96a4a,inset 0 0 0 4px #e6c89255;clip-path:polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px);cursor:pointer;font-size:20px;line-height:1.08;letter-spacing:.15em;transition:filter .15s,transform .15s}
+  .museum-cta .en{font:12px/1.35 var(--en);margin-top:5px;letter-spacing:.04em}
+  .museum-cta:active{transform:translateY(2px)}
+  .museum-cta:hover:not(:disabled),.museum-cta:focus-visible{filter:brightness(1.16)}
+  .museum-cta:focus-visible{outline:2px solid #e4b684;outline-offset:-5px}
+  .museum-cta:disabled{background:#92775b;color:#f4e5cb;opacity:.72;cursor:not-allowed}
+  .rubbing-sprite{background:url("../assets/welcome/home-king.png") 0 0 / 306% 230% no-repeat;background-color:#251b14;aspect-ratio:315/560;position:absolute;pointer-events:none}
+  /* 01 · opening, a broad folio set beside a bronze rubbing. */
+  .intro-layout{height:100%;display:grid;grid-template-columns:58% 42%}
+  .intro-content{display:flex;flex-direction:column;justify-content:center;min-width:0;padding:4.7% 7.5% 5% 8.6%;gap:0}
+  .intro-heading{margin-bottom:20px}
+  .intro-heading .main-title{font-size:clamp(38px,4.7vw,68px)}
+  .intro-body{border-top:1px solid #9e6d515f;padding-top:15px;max-width:570px}
+  .intro-lead{font:clamp(15px,1.55vw,20px)/1.65 var(--serif);letter-spacing:.04em;margin:0 0 13px}
+  .intro-lead-en{font:clamp(12px,1.17vw,17px)/1.52 var(--en);color:#614e39;margin:0 0 18px}
+  .opening-foot{display:flex;align-items:center;gap:20px;margin-top:12px}
+  .opening-foot .chapter-note{writing-mode:vertical-rl;letter-spacing:.12em}
+  .intro-art{position:relative;overflow:hidden;color:#f4e7c7;background:#8b3c2b;isolation:isolate}
+  .intro-art:before{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#a95331,#7f3125 62%,#542822);z-index:-1}
+  .intro-art:after{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.58;pointer-events:none}
+  .intro-art .rubbing-sprite{right:-2%;top:-4%;width:73%;opacity:.91;mix-blend-mode:multiply}
+  .intro-art .intro-gui{position:absolute;width:100%;height:44%;object-fit:contain;right:-1%;bottom:18%;filter:drop-shadow(0 0 18px #24130e);z-index:2}
+  .intro-art .art-caption{position:absolute;z-index:3;left:8.5%;bottom:7.5%;border-left:2px solid #e0b46a;padding-left:13px;font:18px/1.25 var(--serif);letter-spacing:.15em;color:#f7e5c1}
+  .art-caption small{display:block;font:11px/1.4 var(--en);letter-spacing:.08em;margin-top:6px;color:#e0c49a}
+  .art-seal{position:absolute;top:7%;left:10%;width:52px;height:52px;border:3px double #f5dab0;color:#f5dab0;font:25px/1 "KaiTi",serif;display:grid;place-items:center;transform:rotate(-6deg);z-index:3}
+  .intro-art .art-no{position:absolute;bottom:7.7%;right:10%;font:12px Georgia,serif;color:#e8c99a;letter-spacing:.08em;z-index:3}
+  /* 02 · each memory is a selectable rubbing slip, not a glass card. */
+  .select-layout{height:100%;display:flex;flex-direction:column;padding:3.9% 4.7% 3.2%;gap:16px;min-height:0}
+  .select-head{display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+  .select-head .main-title{font-size:clamp(30px,3.8vw,52px);margin-top:12px}
+  .select-head .main-title-en{font-size:clamp(17px,1.85vw,25px)}
+  .select-sub{margin:0 0 3px;text-align:right;font-size:clamp(14px,1.4vw,19px);line-height:1.45;color:#6f3a29;letter-spacing:.035em}
+  .select-sub-en{display:block;font:clamp(12px,1.1vw,15px)/1.4 var(--en);color:#6e5236;margin-top:5px}
+  .card-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.2vw,17px);align-items:stretch}
+  .mem-card{position:relative;appearance:none;border:0;text-align:left;overflow:hidden;isolation:isolate;min-width:0;background:#d9bd87;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;padding:clamp(10px,1.4vw,18px) clamp(8px,1.2vw,15px) clamp(13px,1.55vw,20px);color:#2e2016;clip-path:polygon(0 .8%,14% 0,49% .9%,85% .3%,100% 1.1%,99.3% 31%,100% 52%,99.2% 74%,100% 98.8%,75% 100%,43% 99.2%,17% 100%,0 99.0%);transition:transform .18s,filter .18s,border-color .18s,background .18s}
+  .mem-card:before{content:"";position:absolute;inset:0;background:linear-gradient(103deg,#68401030,#f9e3b350 14%,transparent 65%,#7d4e2223),var(--grain);background-size:auto,150px;z-index:-1;pointer-events:none}
+  .mem-card:hover:not(:disabled),.mem-card:focus-visible{transform:translateY(-4px);filter:brightness(1.07)}
+  .mem-card:focus-visible{outline:2px solid #a35436;outline-offset:-4px}
+  .mem-card.is-selected{color:#f5e1b5;background:#8b3a2a;box-shadow:inset 0 0 0 1px #af7548}
+  .mem-card:disabled:not(.is-selected){opacity:.42;cursor:not-allowed;filter:saturate(.6)}
+  .mem-number{font:13px/1 var(--en);letter-spacing:.035em;color:#88523b}
+  .mem-number>span{font-size:9px;letter-spacing:.12em}
+  .mem-card.is-selected .mem-number{color:#eac18a}
+  .mem-dot{display:none;position:absolute;right:9px;top:8px;width:27px;height:27px;border:2px double #fae2ad;color:#fae2ad;font:18px/1 "KaiTi",serif;place-items:center;transform:rotate(-7deg);z-index:2}
+  .mem-card.is-selected .mem-dot{display:grid;animation:markIn .28s ease-out both}
+  @keyframes markIn{from{opacity:0;transform:scale(1.35) rotate(-7deg)}to{opacity:1;transform:scale(1) rotate(-7deg)}}
+  .mem-mark{height:clamp(35px,8vh,64px);flex-shrink:0;background-image:url("../assets/welcome/home-king.png");background-repeat:no-repeat;mix-blend-mode:multiply;opacity:.76;margin:13px -4px 11px;filter:sepia(.38)}
+  .mark-yao{background-size:350% auto;background-position:42% 15%}
+  .mark-jing{background-size:280% auto;background-position:90% 15%}
+  .mark-shi{background-size:345% auto;background-position:56% 100%}
+  .mark-le{background-size:280% auto;background-position:70% 59%}
+  .mark-rong{background-size:320% auto;background-position:0 38%}
+  .mark-yuan{background-size:300% auto;background-position:100% 100%}
+  .mem-card.is-selected .mem-mark{mix-blend-mode:screen;opacity:.72;filter:sepia(.5) brightness(.95)}
+  .mem-zi-row{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding-bottom:12px;border-bottom:1px solid #6d472a60}
+  .mem-zi{font:900 clamp(33px,4vw,57px)/1 var(--serif)}
+  .mem-zi-en{font:italic 600 clamp(13px,1.25vw,17px)/1.1 var(--en);color:#75432c;letter-spacing:.03em}
+  .mem-card.is-selected .mem-zi-en{color:#f3d09b}
+  .mem-zh{margin-top:12px;font:600 clamp(12px,1.26vw,17px)/1.24 var(--serif);letter-spacing:.025em}
+  .mem-en{font:clamp(11px,1vw,13px)/1.26 var(--en);color:#78583b;margin-top:5px}
+  .mem-desc{font:clamp(11px,1.08vw,14px)/1.45 var(--serif);color:#513a26;margin-top:auto;padding-top:12px}
+  .mem-desc-en{font:clamp(10px,1vw,13px)/1.37 var(--en);color:#644830;margin-top:5px}
+  .mem-card.is-selected .mem-en,.mem-card.is-selected .mem-desc,.mem-card.is-selected .mem-desc-en{color:#f4dcb3}
+  .mem-card.is-selected .mem-zi-row{border-color:#efc89f80}
+  .select-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid #9c6b4c66;padding-top:12px}
+  .selected-row{display:flex;align-items:center;gap:14px;color:#6d3c2b;font-size:14px;letter-spacing:.02em}
+  .selected-count{font:600 22px/1 var(--en);color:#622c20}
+  #selection-seals{display:flex;gap:6px;margin-left:5px}
+  #selection-seals i{font:normal 20px/1 var(--serif);width:32px;height:32px;display:grid;place-items:center;color:#8f654b;border:1px solid #b78b604f;background:#d6b68455}
+  #selection-seals i.filled{background:#873a2b;color:#f6dcb1;border:2px double #d6aa73;animation:markIn .25s ease-out both}
+  /* 03 · bronze casting: five cinematic moments, each written like an exhibit label. */
+  #screen-casting{background:#251910;color:#f5e4bd}
+  #screen-casting:before{background:radial-gradient(ellipse at 50% 44%,#7951316b,transparent 69%),var(--grain);opacity:.85}
+  #screen-casting:after{border-color:#b78a4869}
+  .casting-wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3.8% 8%;position:relative}
+  .casting-top{color:#d7b780;position:absolute;left:6%;top:6%;font-size:14px;letter-spacing:.18em}
+  .casting-top small{display:block;font:11px/1.5 var(--en);color:#c3a778;letter-spacing:.08em;margin-top:5px}
+  .cast-stage{position:relative;width:min(66%,610px);height:57%;isolation:isolate;display:grid;place-items:center}
+  .cast-stage:before{content:"";position:absolute;width:72%;aspect-ratio:1;background:url("images/pattern-bg.png") center / contain no-repeat;opacity:.24;transform:rotate(-4deg);pointer-events:none}
+  .cast-ring{position:absolute;width:79%;height:71%;background:radial-gradient(ellipse at 50% 56%,#b5884640,transparent 67%);transition:transform .8s,opacity .8s;opacity:.3}
+  .cast-bronze{position:absolute;width:94%;height:87%;object-fit:contain;filter:sepia(.8) saturate(.7) brightness(.53);opacity:.62;transition:filter .85s,opacity .85s,transform .85s}
+  .cast-stage.p1 .cast-bronze{filter:sepia(.65) saturate(.6) brightness(.76);opacity:.78;transform:scale(.97)}
+  .cast-stage.p2 .cast-bronze,.cast-stage.p3 .cast-bronze{filter:brightness(1.17) sepia(.2);opacity:1;transform:scale(1.03)}
+  .cast-stage.p2 .cast-ring,.cast-stage.p3 .cast-ring{opacity:1;transform:scale(1.13)}
+  #cast-words{display:flex;gap:12px;position:absolute;bottom:2%;left:50%;transform:translate(-50%,16px);opacity:0;transition:transform .6s,opacity .55s}
+  #cast-words span{font:26px/1 var(--serif);width:44px;height:44px;border:2px double #d5ab75;background:#813f2b;color:#f6e1ba;display:grid;place-items:center}
+  .cast-stage.p3 #cast-words{opacity:1;transform:translate(-50%,0)}
+  .cast-text{text-align:center;min-height:90px;opacity:.3;transform:translateY(4px)}
+  .cast-text.show{animation:castLine .65s ease-out both}
+  @keyframes castLine{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .cast-zh{font:700 clamp(24px,3.15vw,43px)/1.25 var(--serif);letter-spacing:.1em;color:#f3dfb2}
+  .cast-en{font:clamp(13px,1.6vw,20px)/1.4 var(--en);margin-top:8px;color:#d4b68c}
+  .cast-dots{display:flex;align-items:center;gap:11px;margin-top:12px}
+  .cast-dots i{width:28px;height:4px;background:#9c794856;transition:background .3s}
+  .cast-dots i.on{background:#dcaf65}
+  /* 04 · a personalized inscription presented like a collection record. */
+  .result-layout{height:100%;display:grid;grid-template-columns:42% 58%;min-height:0}
+  .result-art{background:#2c2319;position:relative;overflow:hidden;isolation:isolate;color:#f3deb4;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9% 7% 10%;gap:12px}
+  .result-art:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 53% 43%,#aa854f45,transparent 73%),var(--grain);z-index:-1}
+  .result-art .rubbing-sprite{width:64%;top:-12%;right:-16%;opacity:.29;mix-blend-mode:screen;z-index:-1}
+  .result-art .catalogue-head{position:absolute;left:8%;top:6%;color:#e7c99a;font:13px/1.5 var(--serif);letter-spacing:.12em}
+  .catalogue-head small{font:10px/1.4 var(--en);letter-spacing:.08em;display:block;color:#c2a678;margin-top:3px}
+  .result-gui{width:100%;height:43%;object-fit:contain;filter:sepia(.18) brightness(1.14);position:relative;z-index:1}
+  .result-vessel-label{font:24px/1.18 var(--serif);color:#f2dcb2;letter-spacing:.18em;text-align:center;margin:0 0 8px}
+  .result-vessel-label small{display:block;font:13px/1.5 var(--en);letter-spacing:.05em;margin-top:4px;color:#d0b38b}
+  #result-memories{display:flex;gap:9px;margin:6px 0 0}
+  #result-memories>span{min-width:62px;padding:12px 4px 9px;text-align:center;border:1px solid #c0965f83;background:#713d28;color:#f7deb0;font:25px/1 var(--serif)}
+  #result-memories small{display:block;font:10px/1.2 var(--en);letter-spacing:.012em;margin-top:7px}
+  .result-art .art-caption{position:absolute;bottom:6%;left:8%;color:#e8c997;font:12px/1.5 var(--en);letter-spacing:.1em}
+  .result-content{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:13px;padding:5.8% 8.3%;min-height:0}
+  .result-title{font:900 clamp(32px,4.1vw,56px)/1.08 var(--serif);letter-spacing:.04em;color:#2d1d13}
+  .result-title-en{display:block;font:600 clamp(17px,2.1vw,27px)/1.17 var(--en);letter-spacing:.01em;color:#793c2c;margin-top:7px}
+  .inscription{position:relative;border-top:1px solid #9d735565;border-bottom:1px solid #9d735565;padding:15px 0 15px 20px;display:flex;flex-direction:column;gap:9px}
+  .inscription:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:4px;background:#a55136}
+  .ins-label{font:700 15px/1.1 var(--serif);letter-spacing:.24em;color:#923f2e;margin-bottom:3px}
+  .ins-label-en{font:10px/1.1 var(--en);letter-spacing:.15em;color:#9b6b47;margin-left:10px}
+  .ins-line{font:clamp(15px,1.7vw,23px)/1.35 var(--serif);letter-spacing:.03em}
+  .ins-line-en{display:block;font:clamp(12px,1.2vw,15px)/1.36 var(--en);color:#654a33;margin-top:4px;letter-spacing:.005em}
+  .wish-box{color:#8c3928}
+  .wish-zh{font:600 clamp(14px,1.43vw,19px)/1.35 var(--serif);letter-spacing:.02em}
+  .wish-en{font:clamp(12px,1.04vw,15px)/1.42 var(--en);margin-top:6px;color:#78553d}
+  .result-foot{display:flex;justify-content:space-between;align-items:center;gap:18px}
+  .result-foot .chapter-note{font-size:10px;color:#755338;line-height:1.45}
+  @media(max-width:900px){.select-layout{gap:12px;padding:3.3% 4.2% 3.4%}.card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mem-card{padding:10px 12px}.mem-mark{position:absolute;right:13px;top:12px;width:44px;height:35px;margin:0;opacity:.48}.mem-zi-row{flex-direction:row;align-items:baseline;padding-bottom:5px;gap:8px}.mem-zi{font-size:28px}.mem-zi-en{font-size:13px}.mem-number{font-size:10px;margin-bottom:5px}.mem-zh{margin-top:5px;font-size:13px}.mem-en{font-size:11px;margin-top:2px}.mem-desc{margin-top:5px;padding-top:0;font-size:11px}.mem-desc-en{font-size:10px;margin-top:2px}.mem-dot{right:7px;top:6px;width:21px;height:21px;font-size:13px}.intro-content{padding:5% 6% 6% 8%}.result-content{padding:4.7% 7%;gap:10px}.result-art{gap:6px}}
+  @media(max-width:600px) and (orientation:portrait){html,body{overflow:auto}.viewport{height:auto;min-height:100%;padding:7px}.stage{height:100%;min-height:min(93vh,810px)}.screen{position:relative;min-height:88vh;overflow:visible}.screen:not(.is-active){display:none}.screen:after{inset:1%}.intro-layout,.result-layout{grid-template-columns:1fr;min-height:88vh}.intro-content{padding:24px 23px 20px}.intro-art{min-height:210px}.intro-heading .main-title{font-size:36px}.main-title-en{font-size:20px}.intro-lead{font-size:15px}.intro-lead-en{font-size:13px}.select-layout{min-height:88vh;padding:19px 18px 22px}.select-head{flex-direction:column;align-items:flex-start;gap:8px}.select-sub{text-align:left;font-size:14px}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mem-card{min-height:144px}.mem-mark{opacity:.30}.select-foot{flex-direction:column;align-items:stretch}.selected-row{justify-content:center}.museum-cta{min-height:47px;font-size:17px}.brand-title{height:24px}.result-art{min-height:240px;padding:25px 20px}.result-gui{height:110px}.result-content{padding:21px 24px}.result-art .catalogue-head,.result-art .art-caption{display:none}.result-title{font-size:35px}.result-title-en{font-size:21px}.casting-wrap{height:88vh;min-height:460px}.cast-stage{height:54%;width:100%}.cast-text{min-height:70px}}
+  @media(max-height:520px) and (orientation:landscape){.viewport{padding:4px 8px}.stage{height:100%;width:100%}.select-layout{padding:2.4% 4%;gap:7px}.select-head .main-title{font-size:25px;margin-top:6px}.select-head .main-title-en{font-size:14px;margin-top:4px}.select-sub{font-size:13px}.select-sub-en{font-size:11px}.card-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.mem-card{padding:7px 8px}.mem-mark{height:28px;position:static;width:auto;margin:5px 0}.mem-zi{font-size:25px}.mem-zi-row{flex-direction:column;gap:0;padding-bottom:3px}.mem-zi-en{font-size:11px}.mem-number{font-size:9px}.mem-zh{font-size:11px;margin-top:5px}.mem-en{font-size:9px;margin-top:2px}.mem-desc{font-size:10px;padding-top:4px;margin-top:auto}.mem-desc-en{font-size:9px;margin-top:3px}.select-foot{padding-top:5px}.museum-cta{min-height:39px;font-size:16px;min-width:134px;padding:6px 15px}.museum-cta .en{font-size:10px;margin-top:3px}.intro-heading{margin-bottom:8px}.intro-heading .main-title{font-size:31px;margin-top:7px}.intro-body{padding-top:8px}.intro-lead{font-size:13px;margin:0 0 6px}.intro-lead-en{font-size:11px;margin:0 0 7px}.opening-foot{margin-top:5px}.result-content{padding:3.4% 7%;gap:7px}.result-title{font-size:28px}.result-title-en{font-size:15px;margin-top:3px}.inscription{padding:7px 0 7px 13px;gap:4px}.ins-line{font-size:14px}.ins-line-en{font-size:10px;margin-top:2px}.wish-zh{font-size:12px}.wish-en{font-size:10px;margin-top:2px}.result-foot .chapter-note{display:none}.cast-text{min-height:60px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  </style>
+<link rel="stylesheet" href="../css/interaction-paper.css?v=1">
+</head>
+<body class="interaction-themed theme-memory">
+  <div class="viewport">
+    <div class="stage">
+      <main class="memory-game">
+        <section class="screen is-active" id="screen-intro" aria-label="开始宴会记忆 / Start memory of the feast">
+          <div class="intro-layout">
+            <div class="intro-content">
+              <div class="intro-heading">
+                <img class="brand-title" src="../assets/welcome/title-cn.svg" alt="我有嘉宾">
+                <p class="eyebrow">一席入铭 <span class="eyebrow-en" lang="en">CAST A MEMORY</span></p>
+                <h1 class="main-title">我的宴会记忆<span class="main-title-en" lang="en">My Memory of the Feast</span></h1>
+              </div>
+              <div class="intro-body">
+                <p class="intro-lead">今日赴宴，你曾受邀入席、敬酒听乐。三千年前，西周贵族将值得纪念的经历铸入青铜，让一时之事流传后世。<br>请择三段记忆，为自己留下一篇宴铭。</p>
+                <p class="intro-lead-en" lang="en">Today, you joined a feast of ritual, music and fellowship. Western Zhou aristocrats cast important memories in bronze, preserving them for generations. Now choose three moments to create an inscription of your own.</p>
+              </div>
+              <div class="opening-foot">
+                <button class="museum-cta" id="intro-tap" type="button">择忆入铭<span class="en" lang="en">Choose your memories</span></button>
+                <span class="chapter-note" lang="en">I · MEMORY</span>
+              </div>
+            </div>
+            <div class="intro-art" role="img" aria-label="金文拓片与青铜簋印样 / Bronze inscription rubbing and vessel illustration">
+              <div class="rubbing-sprite" aria-hidden="true"></div>
+              <div class="art-seal" aria-hidden="true">铭</div>
+              <img src="images/bronze-gui-line.png" class="intro-gui" alt="">
+              <div class="art-caption">一席之礼，金石留芳<small lang="en">A feast remembered in bronze.</small></div>
+              <span class="art-no" lang="en">RITUAL / MEMORY</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-select" aria-label="择取三段记忆 / Choose three memories">
+          <div class="select-layout">
+            <header class="select-head">
+              <div>
+                <p class="eyebrow">择忆 · 其一 <span class="eyebrow-en" lang="en">CHOOSE</span></p>
+                <h1 class="main-title">三段宴忆<span class="main-title-en" lang="en">Three memories of the feast</span></h1>
+              </div>
+              <p class="select-sub">若只能留下三段记忆，你愿铭记什么？<span class="select-sub-en" lang="en">If only three memories could survive, which would you choose?</span></p>
+            </header>
+            <div class="paper-rule" aria-hidden="true"></div>
+            <div class="card-grid" id="card-grid" role="group" aria-label="六段记忆 / Six memories"></div>
+            <div class="select-foot">
+              <div class="selected-row"><span>已选择 / Selected</span><strong class="selected-count" id="selected-count" aria-live="polite">0 / 3</strong><span id="selection-seals" aria-hidden="true"><i>·</i><i>·</i><i>·</i></span></div>
+              <button class="cast-btn museum-cta" id="cast-btn" type="button" disabled>以器铭留<span class="en" lang="en">Cast my memory</span></button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-casting" aria-label="铸造记忆 / Casting the inscription">
+          <div class="casting-wrap">
+            <div class="casting-top">铸铭 · 其二<small lang="en">CAST IN BRONZE</small></div>
+            <div class="cast-stage" id="cast-stage">
+              <div class="cast-ring"></div>
+              <img class="cast-bronze" src="images/bronze-gui-line.png" alt="青铜簋印样 / Bronze gui illustration">
+              <div id="cast-words" aria-hidden="true"></div>
+            </div>
+            <div class="cast-text" id="cast-text" aria-live="polite">
+              <div class="cast-zh" id="cast-zh">三段记忆，已入君心</div>
+              <div class="cast-en" id="cast-en" lang="en">Three memories, chosen by you.</div>
+            </div>
+            <div class="cast-dots" id="cast-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-result" aria-label="宴铭结果 / Your inscription">
+          <div class="result-layout">
+            <div class="result-art">
+              <div class="rubbing-sprite" aria-hidden="true"></div>
+              <div class="catalogue-head">宴铭留存<small lang="en">A MEMORY PRESERVED</small></div>
+              <img class="result-gui" src="images/bronze-gui-line.png" alt="青铜簋印样 / Bronze gui illustration">
+              <p class="result-vessel-label">以器载忆<small lang="en">Memories cast in bronze</small></p>
+              <div id="result-memories" aria-label="你选中的三段记忆 / Your three chosen memories"></div>
+              <div class="art-caption" lang="en">RITUAL AND MEMORY · III</div>
+            </div>
+            <div class="result-content">
+              <p class="eyebrow">宴铭 · 其三 <span class="eyebrow-en" lang="en">INSCRIPTION</span></p>
+              <div class="result-title" id="result-title">礼乐相和<span class="result-title-en" id="result-title-en" lang="en">In Harmony with Ritual</span></div>
+              <div class="inscription">
+                <div class="ins-label">铭 曰<span class="ins-label-en" lang="en">INSCRIPTION</span></div>
+                <div class="ins-line l1">今赴嘉宴，<span class="ins-line-en" lang="en">At this honoured feast,</span></div>
+                <div class="ins-line l2" id="ins-zh-mid">承邀赴席，以礼相敬，共聆雅乐。<span class="ins-line-en" id="ins-en-mid" lang="en">I answered the invitation, I shared in gestures of respect, and I listened to the harmony of ancient music.</span></div>
+                <div class="ins-line l3">作此宝器，以记今日。<span class="ins-line-en" lang="en">May this vessel preserve the memory of today.</span></div>
+              </div>
+              <div class="wish-box">
+                <div class="wish-zh" id="wish-zh">有礼相待，有乐相和，此席难忘。</div>
+                <div class="wish-en" id="wish-en" lang="en">Respect and music bring honoured guests together.</div>
+              </div>
+              <div class="result-foot">
+                <button class="again-btn museum-cta" id="again-btn" type="button">再次生成<span class="en" lang="en">Generate again</span></button>
+                <span class="chapter-note" lang="en">YOUR PERSONAL<br>COMMEMORATIVE INSCRIPTION</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ---------- 六段记忆（叙事顺序固定：邀→敬→食→乐→荣→愿） ---------- */
+    var MEMORIES = [
+      { key: 'yao',  zi: '邀', ziEn: 'Invitation', zh: '赴宴之邀', en: 'The Invitation',        desc: '一纸相逢，跨越千年。', descEn: 'A summons met, across a thousand years.' },
+      { key: 'jing', zi: '敬', ziEn: 'Respect',    zh: '宾主相敬', en: 'Mutual Respect',        desc: '一献一酬，敬意往还。', descEn: 'A toast and a reply, respect exchanged.' },
+      { key: 'shi',  zi: '食', ziEn: 'Food',       zh: '席间佳肴', en: 'The Food of the Feast',  desc: '鼎中有肉，簋内有谷。', descEn: 'Meat in the ding, grain in the gui.' },
+      { key: 'le',   zi: '乐', ziEn: 'Music',      zh: '钟磬弦歌', en: 'The Music of the Feast', desc: '金石和鸣，余音悠长。', descEn: 'Bells and stones resound, the echo lingers.' },
+      { key: 'rong', zi: '荣', ziEn: 'Honour',     zh: '嘉功之荣', en: 'Honour and Achievement', desc: '凯旋有赏，嘉功有记。', descEn: 'Victory rewarded, merit recorded.' },
+      { key: 'yuan', zi: '愿', ziEn: 'Wish',       zh: '后世之愿', en: 'A Wish for the Future',  desc: '愿此一日，长留后世。', descEn: 'May this day live on through the ages.' }
+    ];
+
+    /* ---------- 20 种组合铭文（索引按叙事序排序后拼 key，如 0-1-2） ---------- */
+    var RESULTS = {
+      '0-1-2': { t:'礼敬嘉席', te:'A Feast of Hospitality', mid:'承邀赴席，以礼相敬，共飨嘉肴。', en:'At this honoured feast, I answered the invitation, I shared in gestures of respect, and I shared the food of the feast. May this vessel preserve the memory of today.', w:'相邀以诚，相待以礼，相聚以欢。', we:'An invitation received, respect exchanged, and a meal shared.' },
+      '0-1-3': { t:'礼乐相和', te:'In Harmony with Ritual', mid:'承邀赴席，以礼相敬，共聆雅乐。', en:'At this honoured feast, I answered the invitation, I shared in gestures of respect, and I listened to the harmony of ancient music. May this vessel preserve the memory of today.', w:'有礼相待，有乐相和，此席难忘。', we:'Respect and music bring honoured guests together.' },
+      '0-1-4': { t:'嘉宾同荣', te:'In the Company of Honour', mid:'承邀赴席，以礼相敬，同见嘉荣。', en:'At this honoured feast, I answered the invitation, I shared in gestures of respect, and I witnessed the bestowal of royal honours. May this vessel preserve the memory of today.', w:'因邀而至，以礼相敬，共见一日之荣。', we:'An honoured invitation, gestures of respect and a moment of royal recognition.' },
+      '0-1-5': { t:'长铭嘉礼', te:'Respect Remembered', mid:'承邀赴席，以礼相敬，愿传后世。', en:'At this honoured feast, I answered the invitation and shared in gestures of respect. May these memories endure for generations. May this vessel preserve the memory of today.', w:'今日相敬之情，愿经岁月而不改。', we:'May the respect shared today endure through the ages.' },
+      '0-2-3': { t:'良辰嘉宴', te:'A Moment of Celebration', mid:'承邀赴席，共飨嘉肴，共聆雅乐。', en:'At this honoured feast, I answered the invitation, I shared the food of the feast, and I listened to the harmony of ancient music. May this vessel preserve the memory of today.', w:'嘉肴与乐声，皆成今日欢聚之忆。', we:'Food and music preserve the joy of a memorable gathering.' },
+      '0-2-4': { t:'凯旋嘉席', te:'A Feast of Triumph', mid:'承邀赴席，共飨嘉肴，同见嘉荣。', en:'At this honoured feast, I answered the invitation, I shared the food of the feast, and I witnessed the bestowal of royal honours. May this vessel preserve the memory of today.', w:'一席丰盛，共贺有功之荣。', we:'A generous feast celebrates distinguished achievement.' },
+      '0-2-5': { t:'嘉味长忆', te:'A Taste to Remember', mid:'承邀赴席，共飨嘉肴，愿传后世。', en:'At this honoured feast, I answered the invitation and shared the food of the feast. May these memories endure for generations. May this vessel preserve the memory of today.', w:'席间烟火，亦是值得珍藏的人间记忆。', we:'The warmth of a shared meal is a memory worth preserving.' },
+      '0-3-4': { t:'钟鸣嘉荣', te:'The Sound of Honour', mid:'承邀赴席，共聆雅乐，同见嘉荣。', en:'At this honoured feast, I answered the invitation, I listened to the harmony of ancient music, and I witnessed the bestowal of royal honours. May this vessel preserve the memory of today.', w:'钟磬之声，为今日荣光而鸣。', we:'The ancient bells echo with the honour of this occasion.' },
+      '0-3-5': { t:'余音千载', te:'Echoes Through Time', mid:'承邀赴席，共聆雅乐，愿传后世。', en:'At this honoured feast, I answered the invitation and listened to the harmony of ancient music. May these memories endure for generations. May this vessel preserve the memory of today.', w:'乐声虽歇，今日之忆仍可流传。', we:'Though the music falls silent, its memory lives on.' },
+      '0-4-5': { t:'嘉荣永记', te:'Honour Across Generations', mid:'承邀赴席，同见嘉荣，愿传后世。', en:'At this honoured feast, I answered the invitation and witnessed the bestowal of royal honours. May these memories endure for generations. May this vessel preserve the memory of today.', w:'一日所见之荣，愿为后世所知。', we:'May the honours witnessed today be known to future generations.' },
+      '1-2-3': { t:'礼乐丰年', te:'A Feast in Harmony', mid:'以礼相敬，共飨嘉肴，共聆雅乐。', en:'At this honoured feast, I shared in gestures of respect, I shared the food of the feast, and I listened to the harmony of ancient music. May this vessel preserve the memory of today.', w:'礼敬、酒食与乐声，共成一席之美。', we:'Respect, food and music come together in a harmonious feast.' },
+      '1-2-4': { t:'敬礼嘉功', te:'Respect and Achievement', mid:'以礼相敬，共飨嘉肴，同见嘉荣。', en:'At this honoured feast, I shared in gestures of respect, I shared the food of the feast, and I witnessed the bestowal of royal honours. May this vessel preserve the memory of today.', w:'以礼待人，以宴嘉功，皆见周人之礼。', we:'Hospitality and recognition reveal the ceremonial values of Zhou.' },
+      '1-2-5': { t:'礼食留芳', te:'The Memory of Hospitality', mid:'以礼相敬，共飨嘉肴，愿传后世。', en:'At this honoured feast, I shared in gestures of respect and shared the food of the feast. May these memories endure for generations. May this vessel preserve the memory of today.', w:'一席酒食，一份敬意，皆可长留心间。', we:'A shared meal and a gesture of respect remain in memory.' },
+      '1-3-4': { t:'礼乐嘉荣', te:'The Harmony of Honour', mid:'以礼相敬，共聆雅乐，同见嘉荣。', en:'At this honoured feast, I shared in gestures of respect, I listened to the harmony of ancient music, and I witnessed the bestowal of royal honours. May this vessel preserve the memory of today.', w:'礼有其序，乐有其和，功有其赏。', we:'Ritual brings order, music brings harmony, and achievement receives honour.' },
+      '1-3-5': { t:'礼乐长存', te:'Ritual and Music Endure', mid:'以礼相敬，共聆雅乐，愿传后世。', en:'At this honoured feast, I shared in gestures of respect and listened to the harmony of ancient music. May these memories endure for generations. May this vessel preserve the memory of today.', w:'愿今日礼乐之美，不随钟声散去。', we:'May the beauty of ritual and music outlast the final note.' },
+      '1-4-5': { t:'敬荣传世', te:'Honour and Respect Endure', mid:'以礼相敬，同见嘉荣，愿传后世。', en:'At this honoured feast, I shared in gestures of respect and witnessed the bestowal of royal honours. May these memories endure for generations. May this vessel preserve the memory of today.', w:'敬意与荣誉，皆是值得留给后世的记忆。', we:'Respect and honour are memories worth passing on.' },
+      '2-3-4': { t:'钟鼎盛宴', te:'A Feast of Bronze and Bells', mid:'共飨嘉肴，共聆雅乐，同见嘉荣。', en:'At this honoured feast, I shared the food of the feast, I listened to the harmony of ancient music, and I witnessed the bestowal of royal honours. May this vessel preserve the memory of today.', w:'鼎簋之盛，钟磬之和，共贺今日嘉功。', we:'Bronze vessels and resonant bells celebrate distinguished service.' },
+      '2-3-5': { t:'人间长欢', te:'The Enduring Joy of Gathering', mid:'共飨嘉肴，共聆雅乐，愿传后世。', en:'At this honoured feast, I shared the food of the feast and listened to the harmony of ancient music. May these memories endure for generations. May this vessel preserve the memory of today.', w:'愿席间酒食与乐声，化作长久的欢聚记忆。', we:'May food and music become lasting memories of fellowship.' },
+      '2-4-5': { t:'嘉宴留荣', te:'A Feast of Lasting Honour', mid:'共飨嘉肴，同见嘉荣，愿传后世。', en:'At this honoured feast, I shared the food of the feast and witnessed the bestowal of royal honours. May these memories endure for generations. May this vessel preserve the memory of today.', w:'一席酒食，见证荣光，留传后世。', we:'A shared feast bears witness to honour and carries it into the future.' },
+      '3-4-5': { t:'金石永铭', te:'Memories Cast in Bronze', mid:'共聆雅乐，同见嘉荣，愿传后世。', en:'At this honoured feast, I listened to the harmony of ancient music and witnessed the bestowal of royal honours. May these memories endure for generations. May this vessel preserve the memory of today.', w:'乐声会散，荣光会远，唯愿此忆长存。', we:'Music fades and glory recedes, but may these memories endure.' }
+    };
+
+    /* ---------- 铸造动画五阶段文案 ---------- */
+    var CAST_STAGES = [
+      { zh:'三段记忆，已入君心', en:'Three memories, chosen by you.',    phase:0 },
+      { zh:'以泥塑形',           en:'Shaped in clay.',                   phase:1 },
+      { zh:'以金成器',           en:'Formed in bronze.',                 phase:2 },
+      { zh:'以铭记事',           en:'Preserved in words.',               phase:3 },
+      { zh:'君之宴铭，已成',     en:'Your commemorative inscription is complete.', phase:3 }
+    ];
+
+    var $ = function (id) { return document.getElementById(id); };
+    var screens = {
+      intro:   $('screen-intro'),
+      select:  $('screen-select'),
+      casting: $('screen-casting'),
+      result:  $('screen-result')
+    };
+    var current = 'intro';
+    var selected = [];      // 存记忆索引
+    var cooldown = false;
+    var castTimers = [];
+
+    function show(name) {
+      Object.keys(screens).forEach(function (k) {
+        screens[k].classList.toggle('is-active', k === name);
+        screens[k].classList.remove('is-in');
+      });
+      current = name;
+      // 触发入场动画
+      void screens[name].offsetWidth;
+      screens[name].classList.add('is-in');
+    }
+
+    function ready(fn) {
+      if (cooldown) return;
+      cooldown = true;
+      setTimeout(function () { cooldown = false; }, 350);
+      fn();
+    }
+
+    /* ---------- 建造选择卡片 ---------- */
+    function buildCards() {
+      var grid = $('card-grid');
+      grid.innerHTML = '';
+      MEMORIES.forEach(function (m, i) {
+        var card = document.createElement('button');
+        card.type = 'button'; card.setAttribute('aria-pressed','false');
+        card.className = 'mem-card';
+        card.setAttribute('data-index', i);
+        card.innerHTML =
+          '<div class="mem-number">0' + (i+1) + '<span> MEM.</span></div>' +
+          '<span class="mem-dot" aria-hidden="true">选</span>' +
+          '<div class="mem-mark mark-' + m.key + '" aria-hidden="true"></div>' +
+          '<div class="mem-zi-row"><span class="mem-zi">' + m.zi + '</span><span class="mem-zi-en">' + m.ziEn + '</span></div>' +
+          '<div class="mem-zh">' + m.zh + '</div>' +
+          '<div class="mem-en">' + m.en + '</div>' +
+          '<div class="mem-desc">' + m.desc + '</div>' +
+          '<div class="mem-desc-en">' + m.descEn + '</div>';
+        card.addEventListener('click', function () { toggleSelect(i); });
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleSelect(i) {
+      if (current !== 'select') return;
+      var pos = selected.indexOf(i);
+      if (pos >= 0) selected.splice(pos,1);
+      else {
+        if (selected.length >= 3) return;
+        selected.push(i);
+      }
+      refreshSelection();
+    }
+
+    function refreshSelection() {
+      var cards = document.querySelectorAll('.mem-card');
+      cards.forEach(function (c) {
+        var chosen=selected.indexOf(parseInt(c.getAttribute('data-index'),10)) >= 0;
+        c.classList.toggle('is-selected',chosen); c.setAttribute('aria-pressed',String(chosen));
+        c.disabled=selected.length===3 && !chosen;
+      });
+      $('selected-count').textContent = selected.length + ' / 3';
+      $('cast-btn').disabled = selected.length !== 3;
+      $('selection-seals').innerHTML = [0,1,2].map(function(i){return selected[i]===undefined?'<i>·</i>':'<i class="filled">'+MEMORIES[selected[i]].zi+'</i>'}).join('');
+    }
+
+    /* ---------- 铸造动画 ---------- */
+    function startCasting() {
+      if (selected.length !== 3) return;
+      ready(function () {
+        // 叙事顺序自动排列（不按点击顺序）
+        var ordered = selected.slice().sort(function (a, b) { return a - b; });
+        $('cast-words').innerHTML=ordered.map(function(i){return '<span>'+MEMORIES[i].zi+'</span>'}).join('');
+        $('cast-stage').className = 'cast-stage';
+        var dots = $('cast-dots').querySelectorAll('i');
+        dots.forEach(function (d) { d.classList.remove('on'); });
+        show('casting');
+
+        CAST_STAGES.forEach(function (stage, idx) {
+          castTimers.push(setTimeout(function () {
+            $('cast-text').classList.remove('show');
+            void $('cast-text').offsetWidth;
+            $('cast-zh').textContent = stage.zh;
+            $('cast-en').textContent = stage.en;
+            $('cast-text').classList.add('show');
+            $('cast-stage').className = 'cast-stage' + (stage.phase ? ' p' + stage.phase : '');
+            dots.forEach(function (d, di) { d.classList.toggle('on', di <= idx); });
+          }, idx * 1000));
+        });
+
+        castTimers.push(setTimeout(function () {
+          renderResult(ordered);
+          show('result');
+        }, CAST_STAGES.length * 1000 + 400));
+      });
+    }
+
+    /* ---------- 结果渲染 ---------- */
+    /* 从整段英文中拆出中间句：去掉开头 "At this honoured feast, " 与结尾
+       " May this vessel preserve the memory of today."，其余即对应 r.mid 的英文 */
+    function midEn(full) {
+      var prefix = 'At this honoured feast, ';
+      var suffix = ' May this vessel preserve the memory of today.';
+      var s = full;
+      if (s.indexOf(prefix) === 0) s = s.slice(prefix.length);
+      if (s.slice(-suffix.length) === suffix) s = s.slice(0, -suffix.length);
+      return s;
+    }
+
+    function renderResult(ordered) {
+      $('result-memories').innerHTML=ordered.map(function(i){return '<span>'+MEMORIES[i].zi+'<small lang="en">'+MEMORIES[i].ziEn+'</small></span>'}).join('');
+      var key = ordered.join('-');
+      var r = RESULTS[key];
+      if (!r) return; // 理论上 20 种组合全部覆盖
+      $('result-title').firstChild.nodeValue = r.t;
+      $('result-title-en').textContent = r.te;
+      $('ins-zh-mid').firstChild.nodeValue = r.mid;
+      $('ins-en-mid').textContent = midEn(r.en);
+      $('wish-zh').textContent = r.w;
+      $('wish-en').textContent = r.we;
+    }
+
+    /* ---------- 再次生成：回到第一个页面（开场） ---------- */
+    function resetToIntro() {
+      ready(function () {
+        castTimers.forEach(clearTimeout); castTimers = [];
+        selected = [];
+        refreshSelection();
+        show('intro');
+      });
+    }
+
+    /* ---------- 事件绑定 ---------- */
+    $('screen-intro').addEventListener('click', function () {
+      ready(function () { show('select'); });
+    });
+    $('cast-btn').addEventListener('click', startCasting);
+    $('again-btn').addEventListener('click', resetToIntro);
+
+    buildCards(); refreshSelection();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+/* Figma page 97:2 / loading (224:84) & main visual (224:73).
+   All imagery uses the supplied design's exported original layers. */
+#loading,#museum-welcome{position:fixed;inset:0;display:block;overflow:hidden;background:#160804}
+#loading{z-index:90;transition:opacity .55s ease;gap:0}
+#loading.hidden{opacity:0;pointer-events:none}
+#museum-welcome{z-index:80;opacity:1;cursor:pointer;transition:opacity .65s ease}
+#museum-welcome[hidden],#loading[hidden]{display:none!important}
+#museum-welcome.entering{opacity:0;pointer-events:none}
+#museum-welcome:focus-visible{outline:2px solid #e8c878;outline-offset:-5px}
+#fallback{z-index:120}
+.welcome-stage{position:absolute;width:1920px;height:1080px;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--welcome-scale,1));transform-origin:center;overflow:hidden;background:#140604;pointer-events:none}
+.welcome-stage img{position:absolute;display:block;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.figma-layer{position:absolute;overflow:hidden}
+.figma-layer>img{max-width:none;position:absolute;display:block}
+.home-paper{left:-243.8137px;top:-13px;width:2163.8123px;height:1120.9918px}
+.pattern-right{left:1441px;top:70px;width:479px;height:640px;opacity:.40}
+.pattern-left{left:66px;top:-68px;width:922px;height:1233px;opacity:.40;transform:scaleX(-1)}
+.pattern-right>img,.pattern-left>img{height:325.66%;width:326.63%;left:-108.28%;top:-83.19%}
+.home-king{left:1016px;top:348px;width:1068px;height:786px;transform-origin:90% 92%;animation:king-sway 5.2s ease-in-out infinite}
+.home-king>img{height:238.19%;width:131.56%;left:-31.56%;top:-105.83%}
+.home-guests{position:absolute;inset:0;transform-origin:25% 98%;animation:guests-sway 5.2s ease-in-out infinite}
+.guest-front{left:252px;top:456px;width:561px;height:636px}
+.guest-front>img{height:238.19%;width:202.94%;left:.02%;top:-105.83%}
+.guest-back-a{left:-68px;top:453px;width:292px;height:636px}
+.guest-back-b{left:94px;top:453px;width:292px;height:636px}
+.guest-back-a>img,.guest-back-b>img{height:238.19%;width:389.89%;left:.04%;top:-105.83%}
+@keyframes king-sway{0%,100%{transform:rotate(-.45deg) translateY(0)}50%{transform:rotate(.8deg) translateY(-2px)}}
+@keyframes guests-sway{0%,100%{transform:rotate(.55deg) translateY(0)}50%{transform:rotate(-.8deg) translateY(-3px)}}
+.title-vector{position:absolute;display:block;overflow:visible}
+.title-en{left:167.93px;top:206px;width:1520px;height:111px}
+.title-cn{left:167px;top:354px;width:375px;height:89px}
+.subtitle-en{left:167.93px;top:501px;width:883px;height:42px}
+.subtitle-cn{left:167.93px;top:580px;width:394px;height:37px}
+.title-vector>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:left center}
+.hometext-fallback{margin:0;color:#2c2c2c;font-family:"Courier New",Georgia,serif;font-weight:700;white-space:nowrap;line-height:1}
+.title-en .hometext-fallback{font-size:96px;letter-spacing:-.02em}
+.title-cn .hometext-fallback{font-family:"LiSu","STLiti","SimSun",serif;font-size:90px}
+.subtitle-en .hometext-fallback{font-size:38px;letter-spacing:-.025em}
+.subtitle-cn .hometext-fallback{font-family:"STSong","SimSun",serif;font-size:37px;font-weight:500}
+.home-brand{left:25px;top:75px;width:284px;height:92px}
+.home-brand>img{height:309.09%;width:100%;left:0;top:-103.03%}
+.partner-top{left:1408px;top:86px;width:466px;height:71px}
+.partner-top>img,.partner-bottom-zju>img{height:252.21%;width:119.97%;left:-9.65%;top:-67.26%}
+.partner-bottom-zju{left:742px;top:859px;width:318px;height:48px}
+.partner-palace{left:742px;top:933px;width:153px;height:46px;object-fit:cover}
+.partner-national{left:945px;top:934px;width:115px;height:44px;object-fit:cover}
+.partner-shanghai{left:1088px;top:859px;width:145px;height:119px}
+.partner-shanghai>img{height:146.43%;width:169.47%;left:-36.7%;top:-23.72%}
+.home-edge{left:0;top:957px;width:1931px;height:132px;transform:scaleY(-1)}
+.enter-instruction{position:absolute;left:960px;top:737px;transform:translateX(-50%);white-space:nowrap;color:#2c2416;text-align:center;text-shadow:0 1px 2px #f7c75d88;font:500 24px/1.35 "STSong","SimSun",serif;letter-spacing:5px;animation:enter-pulse 5.2s ease-in-out infinite}
+.enter-instruction>span{display:block;font:15px/1.4 Georgia,serif;letter-spacing:1.9px;margin-top:8px}
+@keyframes enter-pulse{0%,100%{opacity:.63}50%{opacity:1}}
+.load-paper{left:0;top:113.291px;width:1919.796px;height:994.704px}
+.load-silhouette{left:-479px;top:0;width:2574px;height:424px}
+.load-silhouette>img{height:352.2%;width:185.63%;left:-44.64%;top:-.12%}
+#loading .loading-track{position:absolute;left:656px;top:518px;width:683px;height:51px;background:#b58b4c;border-radius:50px;overflow:hidden}
+#loading-bar{height:100%;width:0%;border-radius:50px;background:#050403;transition:width .25s ease}
+#load-server-icon{position:absolute;left:656px;top:308px;width:114px;height:210px;transition:left .25s ease;object-fit:fill;z-index:3}
+#loading-text{position:absolute;left:998px;top:599px;transform:translateX(-50%);font:500 19px/1.4 Georgia,"Microsoft YaHei",serif;color:#3e2510;letter-spacing:2px;text-align:center;white-space:nowrap}
+#museum-welcome:not([hidden])~#hint{opacity:0}
+@media(prefers-reduced-motion:reduce){.home-king,.home-guests,.enter-instruction{animation:none!important}#museum-welcome,#loading,#loading-bar,#load-server-icon{transition:none!important}}
+
+/* Keep original outlined heading, crop the accidental final duplicate t (Banquett → Banquet). */
+.title-en>img{clip-path:inset(0 42px 0 0)}

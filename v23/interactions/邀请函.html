@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>嘉宴｜Invitation to a Royal Banquet</title><link rel="stylesheet" href="../css/interaction-paper.css?v=1">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#30241d;--red:#743226;--cream:#f2ecdf;--gold:#e5c595;--muted:#896245;--s:1}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:var(--ink)}
+body{font-family:"Museum Huiwen","SimSun",serif}
+button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid #ba7454;outline-offset:3px}
+.stage{position:absolute;width:840px;height:740px;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--s));transform-origin:center;transition:opacity .28s}
+.name-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:390px;padding:36px 36px 27px;background:var(--cream) var(--museum-paper-fibres,none) repeat;background-size:440px;box-shadow:0 12px 30px #130a0859;border:1px solid #bca48360;color:#31271f;text-align:center;animation:card-in .5s ease-out both}
+@keyframes card-in{from{opacity:0;transform:translate(-50%,-47%)}to{opacity:1;transform:translate(-50%,-50%)}}
+.name-card .label{margin:0 0 17px;color:#963c30;font-size:12px;letter-spacing:.13em}.name-card .label small{display:block;font-size:9px;letter-spacing:.16em;margin-top:3px}
+.name-card h1{font-size:38px;line-height:1.13;font-weight:400;margin:0 0 31px}.name-card h1 small{display:block;font-size:21px;font-weight:400;margin-top:7px;letter-spacing:-.02em}
+.guest-label{display:block;margin:0 0 9px;color:#6b5340;font-size:12px}
+.name-input{width:100%;border:1px solid #a68a71;border-radius:0;background:#fff9eb8c;box-shadow:inset 0 1px 3px #8a653619;padding:11px 12px;min-height:50px;color:#2d2219;text-align:center;font-size:22px}
+.name-input::placeholder{color:#8e7862;font-size:14px}.name-input:focus{border-color:#9c4635;box-shadow:0 0 0 1px #9c4635;outline:none}.name-input[aria-invalid=true]{border-color:#ae3d2c}
+.feedback{color:#9e3c2b;min-height:20px;margin:8px 0 0;font-size:12px}
+.confirm{width:100%;min-height:49px;border:0;background:#833a2e;color:#f8e7cb;box-shadow:inset 0 0 0 1px #b07e58,inset 0 0 0 3px #cfaa7b70;font-size:16px;font-weight:400;padding:9px 16px}
+.confirm small,.initial-back small{display:block;font-size:10px;margin-top:4px}.confirm:hover{background:#a14d37}
+.initial-back{border:0;border-bottom:1px solid #bca483;background:transparent;color:#795640;padding:6px;margin-top:15px;text-align:center;font-size:15px}
+.initial-back:hover{color:#963c30}.confirmed .name-card{display:none}
+.book-scene{position:absolute;inset:0;display:none;perspective:1600px;perspective-origin:50% 50%}
+.confirmed .book-scene{display:block;animation:book-appear .6s cubic-bezier(.15,.7,.2,1) both}
+@keyframes book-appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* The sheet's spine stays continuous as the die-cut cover turns across it. */
+.book{position:absolute;width:360px;height:620px;left:50%;top:50%;transform:translate(-50%,-50%);transform-style:preserve-3d;transition:transform 1.02s cubic-bezier(.35,.03,.22,1)}
+.opened .book{transform:translate(0,-50%)}
+.page-right{position:absolute;inset:0;background:var(--cream) var(--museum-paper-fibres) repeat;background-size:430px;overflow:hidden;box-shadow:0 18px 34px #0e08069c,inset 12px 0 15px -15px #594027a8;border:1px solid #d5c4a668}
+.page-right::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(84,55,33,.12),transparent 6%,transparent 96%,rgba(121,87,52,.07));pointer-events:none}
+.right-heading{position:absolute;top:31px;left:26px;right:26px;text-align:center;color:#8f4b36;font-size:10px;letter-spacing:.14em}.right-heading small{display:block;font-size:9px;letter-spacing:.08em;margin-top:5px}
+.right-title{position:absolute;top:84px;left:22px;right:22px;margin:0;text-align:center;font-size:36px;line-height:1.1;font-weight:400}.right-title small{display:block;font-size:18px;margin-top:10px;color:#6e503d;font-weight:400}
+.guest-display{position:absolute;top:191px;left:27px;right:27px;text-align:center;color:#9b4d37}
+.guest-display label{display:block;font-size:10px;letter-spacing:.18em;margin-bottom:8px;color:#96745c}
+#recipient{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:27px;line-height:1.3}
+.guest-rule{width:158px;height:1px;background:#a5836b6e;margin:12px auto 0}
+.invite-copy{position:absolute;top:289px;left:26px;right:26px;text-align:center;font-size:16px;line-height:1.65;color:#36291e;margin:0}
+.invite-copy small{display:block;font-size:11.5px;line-height:1.52;color:#755842;margin-top:10px}
+.page-note{position:absolute;top:400px;left:32px;right:32px;text-align:center;font-size:10px;letter-spacing:.11em;color:#9b4d37}
+.page-note span{display:block;font-size:9px;letter-spacing:.08em;margin-top:4px}
+.inside-scene{position:absolute;width:382px;height:214px;object-fit:contain;bottom:-16px;left:-11px;opacity:.79;mix-blend-mode:multiply;pointer-events:none}
+.page-right .small-index{position:absolute;bottom:15px;right:17px;font-size:8px;color:#694a36;letter-spacing:.1em;z-index:2}
+.leaf{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d;transform:rotateY(0deg);transition:transform 1.02s cubic-bezier(.35,.03,.22,1);z-index:3;will-change:transform}
+.opened .leaf{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;width:360px;height:620px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.front{color:var(--gold);background:repeating-linear-gradient(90deg,#d9bc8d09 0 1px,transparent 1px 3px),var(--museum-paper-fibres),radial-gradient(ellipse at 38% 30%,#843c2e 0%,#713225 55%,#49271f 100%);background-size:auto,380px,auto;clip-path:url(#front-cut)}
+.front::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#12080745,transparent 8%,transparent 92%,#eac4901f);pointer-events:none}
+.front-outline{position:absolute;inset:0;width:360px;height:620px;z-index:1;pointer-events:none}
+.cover-brand{position:absolute;left:27px;top:31px;right:64px;font-size:10px;letter-spacing:.1em;line-height:1.55}.cover-brand small{display:block;color:#dbb884;font-size:9px}
+.cover-seal{position:absolute;top:31px;right:79px;width:23px;height:29px;border:1px solid #b67a5e;color:#edc4a3;background:#a94c37;display:grid;place-items:center;line-height:1.05;font-size:11px;letter-spacing:1px;transform:rotate(-4deg)}
+.cover-rubbing{position:absolute;top:72px;right:23px;width:213px;height:181px;opacity:.19;background:#e9c88d;-webkit-mask:url("images/invite-bronze-seal.png") center/contain no-repeat;mask:url("images/invite-bronze-seal.png") center/contain no-repeat;transform:rotate(-12deg)}
+.cover-kicker{position:absolute;top:229px;left:31px;right:66px;text-align:center;color:#dec092;font-size:12px;letter-spacing:.16em}
+.cover-kicker small{display:block;font-size:9px;letter-spacing:.09em;margin-top:5px}
+.cover-title{position:absolute;top:278px;left:26px;right:61px;text-align:center;margin:0;color:#f0d7aa;font-size:62px;font-weight:400;line-height:1.14;letter-spacing:.08em;text-shadow:0 1px #331d15,0 -1px #ffe4ab69}
+.cover-title small{display:block;font-size:16px;line-height:1.33;margin-top:14px;letter-spacing:.04em}
+.cover-scene{position:absolute;width:330px;height:185px;bottom:44px;left:-4px;background:#d1ac76;opacity:.68;-webkit-mask:url("images/invite-ritual-print.png") center/contain no-repeat;mask:url("images/invite-ritual-print.png") center/contain no-repeat}
+.cover-footer{position:absolute;left:27px;bottom:27px;font-size:9px;color:#d9b786;letter-spacing:.09em}
+.back{transform:rotateY(180deg);background:var(--cream) var(--museum-paper-fibres) repeat;background-size:430px;clip-path:url(#back-cut);color:#39291f}
+.back::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(84,55,33,.13),transparent 8%,transparent);pointer-events:none}
+.back-border{position:absolute;inset:0;pointer-events:none;width:360px;height:620px;opacity:.38}
+.back-rubbing{position:absolute;top:19px;left:-32px;width:210px;height:170px;background:#ad8b57;opacity:.13;-webkit-mask:url("images/invite-bronze-seal.png") center/contain no-repeat;mask:url("images/invite-bronze-seal.png") center/contain no-repeat;transform:rotate(12deg)}
+.back-kicker{position:absolute;top:32px;right:29px;text-align:right;font-size:10px;letter-spacing:.1em;color:#9b624b}
+.back-kicker span{display:block;font-size:9px;margin-top:5px}
+.verse{position:absolute;top:146px;left:142px;writing-mode:vertical-rl;font-size:33px;line-height:1.7;letter-spacing:.25em;margin:0;color:#7a412e}
+.verse-en{position:absolute;top:370px;left:54px;right:45px;text-align:center;font-size:12px;line-height:1.65;color:#745e4c}
+.verse-seal{position:absolute;top:347px;right:55px;width:34px;height:34px;display:grid;place-items:center;transform:rotate(6deg);color:#a34833;line-height:1.05;font-size:13px;border:2px double #a34833}
+.back-note{position:absolute;bottom:61px;left:56px;right:40px;text-align:center;font-size:11px;color:#a06b49;letter-spacing:.14em}
+.back-note small{display:block;font-size:9px;margin-top:5px;letter-spacing:.08em;color:#8d593f}
+.back-rule{position:absolute;bottom:39px;left:74px;right:57px;height:1px;background:#a4784d7a}
+.clasp{position:absolute;z-index:7;right:1px;top:265px;width:49px;height:92px;border-radius:19px;background:linear-gradient(102deg,#aa804e 0%,#e1bd89 21%,#cda370 53%,#957043 100%);color:#613b23;border:2px solid #ad8b5a;box-shadow:0 4px 10px #160a0799,inset 0 0 0 3px #e6ca926f,inset 0 0 0 5px #9e794d73;display:grid;place-content:center;text-align:center;font-size:16px;line-height:1.25;transition:transform .28s ease,opacity .28s;letter-spacing:.09em}
+.clasp small{display:block;font-size:9px;margin-top:5px;letter-spacing:0}.clasp:hover{transform:translateX(4px);filter:brightness(1.13)}
+.opened .clasp{opacity:0;pointer-events:none;transform:translateX(22px) rotate(8deg)}
+.open-hint{position:absolute;top:365px;right:-78px;width:76px;text-align:center;color:#e3c6a4;font-size:10px;text-shadow:0 2px 6px #160b09;line-height:1.4;pointer-events:none;transition:opacity .18s}
+.opened .open-hint{opacity:0}
+.back-to-gallery{position:fixed;top:9px;right:13px;z-index:20;display:none;border:0;background:#78382a;color:#f0dfc4;padding:7px 15px;box-shadow:inset 0 0 0 1px #bc9369,inset 0 0 0 3px #bb8e6e55;text-align:center;font-size:13px;line-height:1.12}
+.back-to-gallery small{display:block;font-size:10px;margin-top:3px}.back-to-gallery:hover{background:#985040}
+body.has-invitation .back-to-gallery{display:block;animation:card-fade .4s both}
+@keyframes card-fade{from{opacity:0}to{opacity:1}}
+.departing .book-scene{opacity:0;transition:opacity .35s .45s}
+.departing .book{transform:translate(-50%,-50%)}
+.departing .leaf{transform:rotateY(0deg)}
+.departing .clasp{opacity:0;pointer-events:none}
+.departing .name-card{opacity:0;transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Avoid revealing interior lettering through the cover's die-cut corners.
+   The page's illustration still peeks through like a printed paper insert. */
+.page-right > :not(.inside-scene){opacity:0;transition:opacity .42s .30s}
+.opened .page-right > :not(.inside-scene){opacity:1}
+.page-right .small-index{display:none!important}
+#recipient{font-weight:400}
+@media(prefers-reduced-motion:reduce){.page-right > *{transition:none!important}}
+
+</style></head>
+<body class="interaction-themed theme-invitation">
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><defs>
+<clipPath id="front-cut" clipPathUnits="userSpaceOnUse"><path d="M0 0H229 C260 0 283 16 293 44 C302 68 315 76 331 76V102 C345 108 353 124 353 143V149 Q360 149 360 164V456 Q360 471 353 471V477 C353 495 345 511 331 518V544 C315 544 302 552 293 576 C283 604 260 620 229 620H0Z"/></clipPath>
+<clipPath id="back-cut" clipPathUnits="userSpaceOnUse"><path d="M360 0H131 C100 0 77 16 67 44 C58 68 45 76 29 76V102 C15 108 7 124 7 143V149 Q0 149 0 164V456 Q0 471 7 471V477 C7 495 15 511 29 518V544 C45 544 58 552 67 576 C77 604 100 620 131 620H360Z"/></clipPath>
+</defs></svg>
+<main id="invitation" class="stage" aria-label="西周宴礼邀请函 / Invitation to a Royal Banquet">
+<section class="name-card" id="nameCard"><p class="label">宾客回帖<small>GUEST RESPONSE</small></p><h1>敬候嘉宾<small>We await your presence.</small></h1>
+<form id="guestForm" autocomplete="off" novalidate><label class="guest-label" for="guestNameInput">宾客姓名 / Guest name</label><input id="guestNameInput" class="name-input" type="text" maxlength="24" placeholder="请赐名 / Your name" autocomplete="off" spellcheck="false" aria-describedby="nameError"><p class="feedback" id="nameError" role="status" aria-live="polite"></p><button class="confirm" type="submit">确认落款<small>Confirm name</small></button></form>
+<button class="initial-back" type="button" id="initialBack">返回展厅 ↗<small>Back to gallery</small></button></section>
+<section class="book-scene" id="bookScene" aria-label="折页邀请函 / Folded invitation" aria-hidden="true">
+<div class="book">
+<article class="page-right" aria-label="个性化邀请函正文 / Personal invitation">
+<div class="right-heading">大英博物馆 · 西周宴礼<small>THE BRITISH MUSEUM · WESTERN ZHOU BANQUET</small></div>
+<h2 class="right-title">我有嘉宾<small>Invitation to a Royal Banquet</small></h2>
+<div class="guest-display"><label>敬邀 / To</label><strong id="recipient" aria-live="polite"></strong><div class="guest-rule"></div></div>
+<p class="invite-copy">循礼入席，共赴嘉宴。<small>Take your place at the feast,<br>in the spirit of ritual and friendship.</small></p>
+<div class="page-note">钟鼎之间 · 礼乐相和<span>RITUAL AND MEMORY</span></div>
+<img class="inside-scene" src="images/invite-ritual-print.png" alt="宾主举爵宴饮 / Guests and host raising ritual vessels"><div class="small-index">EXHIBITION / 入宴</div>
+</article>
+<div class="leaf">
+<div class="face front">
+<svg class="front-outline" viewBox="0 0 360 620" aria-hidden="true"><path d="M9 10H229 C254 10 275 25 284 47 C294 72 310 85 322 85V110 C337 118 344 131 344 146V155 Q351 155 351 166V454 Q351 465 344 465V474 C344 489 337 502 322 510V535 C310 535 294 548 284 573 C275 595 254 610 229 610H9Z" fill="none" stroke="#e0c197" stroke-width="1.25" opacity=".8"/></svg>
+<div class="cover-brand">THE BRITISH MUSEUM<small>西周宴礼 · WESTERN ZHOU BANQUET</small></div><div class="cover-seal" aria-hidden="true">嘉<br>宴</div>
+<div class="cover-rubbing" aria-hidden="true"></div><div class="cover-kicker">钟鼎之间 · 礼仪之约<small>A RITUAL OF HOSPITALITY</small></div>
+<h2 class="cover-title">嘉宴<small>Invitation to a<br>Royal Banquet</small></h2><div class="cover-scene" aria-hidden="true"></div><div class="cover-footer">西周 · WESTERN ZHOU / 01</div>
+</div>
+<div class="face back">
+<svg class="back-border" viewBox="0 0 360 620" aria-hidden="true"><path d="M351 10H131 C106 10 85 25 76 47 C66 72 50 85 38 85V110 C23 118 16 131 16 146V155 Q9 155 9 166V454 Q9 465 16 465V474 C16 489 23 502 38 510V535 C50 535 66 548 76 573 C85 595 106 610 131 610H351Z" fill="none" stroke="#b48f63" stroke-width="1"/></svg>
+<div class="back-rubbing" aria-hidden="true"></div><div class="back-kicker">诗经 · 鹿鸣 <span>BOOK OF SONGS · LU MING</span></div>
+<p class="verse">我有嘉宾，<br>鼓瑟吹笙。</p><span class="verse-seal" aria-hidden="true">嘉<br>宴</span>
+<p class="verse-en">I have honoured guests;<br>for them, the zithers and reed pipes sound.</p>
+<div class="back-note">一席之礼，千年之约<small>A FEAST ACROSS THE AGES</small></div><div class="back-rule"></div>
+</div>
+</div>
+<button class="clasp" id="clasp" type="button" aria-label="启函 / Open invitation" aria-expanded="false">启函<small>OPEN</small></button><div class="open-hint" aria-hidden="true">点击启函<br>Open invitation</div>
+</div>
+</section>
+</main><button class="back-to-gallery" id="soloBack" type="button">返回展厅 ×<small>Back to gallery</small></button>
+<script>
+const stage=document.getElementById('invitation'),form=document.getElementById('guestForm'),input=document.getElementById('guestNameInput'),error=document.getElementById('nameError'),recipient=document.getElementById('recipient'),clasp=document.getElementById('clasp'),bookScene=document.getElementById('bookScene'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let confirmed=false,opened=false,leaving=false,autoOpenTimer=null;
+function fit(){const portrait=innerWidth<620&&innerHeight>innerWidth;document.documentElement.style.setProperty('--s',Math.min(innerWidth/(portrait&&!opened?420:840),innerHeight/740))}
+fit();addEventListener('resize',fit);
+input.addEventListener('input',()=>{error.textContent='';input.removeAttribute('aria-invalid')});
+form.addEventListener('submit',e=>{e.preventDefault();const name=input.value.trim();if(!name){error.textContent='请先填写姓名 / Please enter your name';input.setAttribute('aria-invalid','true');input.focus();return}if(confirmed)return;confirmed=true;recipient.textContent=name;recipient.style.fontSize=Math.max(15,Math.min(27,285/Math.max(1,[...name].reduce((n,c)=>n+(/[^\x00-\x7f]/.test(c)?1:.56),0))))+'px';stage.classList.add('confirmed');document.body.classList.add('has-invitation');bookScene.setAttribute('aria-hidden','false');try{sessionStorage.setItem('zhouBanquetGuest',name)}catch{};setTimeout(()=>clasp.focus({preventScroll:true}),reduced.matches?0:600);autoOpenTimer=setTimeout(openInvitation,5000)});
+function openInvitation(){if(opened||leaving||!confirmed)return;clearTimeout(autoOpenTimer);opened=true;clasp.setAttribute('aria-expanded','true');stage.classList.add('opened');fit();setTimeout(()=>document.getElementById('soloBack').focus({preventScroll:true}),reduced.matches?0:1050)}
+clasp.addEventListener('click',openInvitation);
+function back(){if(leaving)return;leaving=true;clearTimeout(autoOpenTimer);stage.classList.add('departing');const timeout=reduced.matches?0:confirmed&&opened?850:340;setTimeout(()=>{if(parent!==window)parent.postMessage({type:'zhou:invitation-accepted'},location.origin);else location.reload()},timeout)}
+document.getElementById('initialBack').addEventListener('click',back);document.getElementById('soloBack').addEventListener('click',back);addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();back()}});
+</script></body></html>

@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西周赏赐 · 器物之赐 | Gifts of the Western Zhou</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#30271b;--red:#7f2e24;--gold:#bf9465;--paper:#e9cfaa;--en:Georgia,"Times New Roman",serif;--zh:"Songti SC","STSong","SimSun",serif;--scale:1;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='144'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.64' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.85'/%3E%3C/svg%3E");--meander:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='24' viewBox='0 0 110 24'%3E%3Cg fill='none' stroke='%23bd9567' stroke-width='1.8'%3E%3Cpath d='M0 5H26V20H7V10H20V15H13 M26 5H53V20H34V10H47V15H40 M55 20V5H81V20H61V10H75V15H68 M81 5H108V20H89V10H102V15H95'/%3E%3C/g%3E%3C/svg%3E")}
+html,body{height:100%;margin:0;background:transparent;overflow:hidden}
+body{font-family:var(--zh);-webkit-font-smoothing:antialiased;color:#f0dfc4}
+button{font:inherit;cursor:pointer}
+.stage{position:absolute;left:50%;top:50%;width:1440px;height:810px;transform:translate(-50%,-50%) scale(var(--scale));transform-origin:center}
+.exhibition-title{position:absolute;left:72px;top:31px;display:flex;align-items:center;gap:15px;text-shadow:0 2px 6px #000b}
+.exhibition-title::before{content:"";width:3px;height:46px;background:#a54832}
+.exhibition-title span{display:block;font:22px/1.35 var(--zh);letter-spacing:.13em}
+.exhibition-title small{display:block;font:15px/1.5 var(--en);color:#e0c49c;letter-spacing:.05em}
+.composition{position:absolute;left:67px;top:120px;width:1306px;height:620px;display:grid;grid-template-columns:720px 586px;align-items:center}
+.archive{position:relative;width:720px;height:580px;isolation:isolate;z-index:2;filter:drop-shadow(0 18px 22px #080501ab);perspective:1500px}
+.archive-base{position:absolute;inset:10px 24px 12px 0;border:4px solid #51251b;background:linear-gradient(145deg,#41221c,#201513 55%,#5f3323);box-shadow:inset 0 1px 5px #dfb985,0 13px 0 #462318,0 16px 0 #986843,0 25px 0 #281611}
+.archive-base::before{content:"";position:absolute;inset:18px;border:1px solid #a87b52;box-shadow:inset 0 0 38px #000b;pointer-events:none}
+.archive-base::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.19;mix-blend-mode:soft-light;pointer-events:none}
+.tray{position:absolute;inset:35px 48px 45px 24px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 32%,#332a20,#11110f 62%,#080909);box-shadow:inset 0 0 26px 5px #000;outline:1px solid #bd956748}
+.artifact-photo{display:block;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.97);transition:opacity .55s .12s,transform .7s;filter:contrast(.97)}
+.revealed .artifact-photo{opacity:1;transform:scale(1)}
+.image-fallback{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#e3c18f;font-size:28px;gap:9px}
+.image-fallback span{font:19px var(--en)}
+.artifact-photo[src]:not([src=""]){position:absolute;inset:0}
+.lid{position:absolute;top:4px;left:-4px;right:13px;height:550px;transform-origin:50% 1%;transform-style:preserve-3d;transition:transform 1.05s cubic-bezier(.5,.02,.22,1),opacity .5s .55s;box-shadow:0 18px 18px #12080594,inset 0 1px 3px #f0d7a47a,0 6px 0 #8e6140,0 12px 0 #3c2119;background:linear-gradient(115deg,#81402d,#481f18 46%,#70291d 84%,#472117);border:4px solid #ad794e;overflow:hidden}
+.lid::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:overlay;opacity:.5;pointer-events:none}
+.lid::after{content:"";position:absolute;inset:25px;border:1px solid #d5ab736e;pointer-events:none}
+.meander{position:absolute;left:27px;right:27px;height:25px;background:var(--meander) left/110px 24px repeat-x;opacity:.7}
+.meander.top{top:26px}.meander.bottom{bottom:26px;transform:rotate(180deg)}
+.lid-panel{position:absolute;inset:58px 47px 56px;background:radial-gradient(ellipse,#ad77491c,transparent 71%);border:1px solid #be956660;box-shadow:inset 0 0 35px #220b0759;overflow:hidden}
+.lid-panel img{position:absolute;top:7px;left:calc(50% - 179px);height:382px;width:358px;object-fit:contain;mix-blend-mode:screen;opacity:.77;filter:sepia(.4) saturate(.72) contrast(1.15)}
+.lid-panel .label-gift{position:absolute;left:15px;top:18px;height:100px;display:flex;flex-direction:column;justify-content:space-between;font-size:16px;letter-spacing:.18em;color:#e0b985}
+.label-gift span{font:14px var(--en);letter-spacing:.04em}
+.clasp{position:absolute;bottom:-4px;left:286px;width:116px;height:62px;background:linear-gradient(150deg,#dfbd7b,#8d5b39 54%,#b38852);box-shadow:inset 0 0 0 3px #5a3926,inset 0 0 0 5px #d2bd86,0 4px 8px #0008;display:grid;place-content:center;color:#44291a;font-family:"KaiTi","STKaiti",serif;font-size:24px;letter-spacing:.2em}
+.clasp::before,.clasp::after{content:"";position:absolute;top:27px;width:5px;height:5px;border-radius:50%;background:#4b251a;box-shadow:0 1px #fff3}
+.clasp::before{left:10px}.clasp::after{right:10px}
+.revealed .lid{transform:rotateX(105deg) translateY(-70px);opacity:0;pointer-events:none}
+.revealed .clasp{opacity:0;transition:opacity .28s}
+.record-shell{position:relative;z-index:1;margin-left:-51px;width:619px;height:620px;filter:drop-shadow(0 13px 16px #2c130b91)}
+.record{position:absolute;inset:0;background:radial-gradient(ellipse at 41% 30%,#f4dfbf 0%,#eacda4 63%,#cda778 100%);color:var(--ink);clip-path:polygon(0 0.7%,10% 1.1%,14% 0.1%,19% .8%,24% 0%,29% .9%,34% .4%,44% .8%,52% .3%,60% .9%,69% 0%,77% .65%,87% .1%,99% 0.4%,99.8% 7%,99.4% 12%,100% 20%,99.4% 31%,100% 37%,99.4% 46%,99.8% 54%,99.6% 62%,99.9% 70%,99.5% 78%,99.9% 87%,99.3% 96%,99.8% 99.1%,95% 99.7%,89% 99.2%,80% 100%,74% 99.4%,66% 99.8%,60% 99.3%,54% 99.7%,46% 99.4%,36% 100%,27% 99.1%,19% 99.9%,11% 99.3%,0 99.8%)}
+.record::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.22;pointer-events:none}
+.record::after{content:"";position:absolute;inset:13px;border:1px solid #98754c55;pointer-events:none}
+.record-content{position:absolute;inset:43px 41px 40px 100px;display:flex;flex-direction:column;z-index:1;text-align:left}
+.record-header{height:91px;flex-shrink:0;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #a6845899}
+.record-header .ch{font:700 33px/1.2 var(--zh);letter-spacing:.13em;color:#6b3826}
+.record-header .eng{font:16px/1.4 var(--en);color:#7a6244;display:block;margin-top:8px}
+.seal-tag{display:grid;place-content:center;text-align:center;width:57px;height:58px;flex-shrink:0;color:#a33d2c;border:3px double #a33d2c;background:#974b2114;font:21px/1.05 "KaiTi",serif;transform:rotate(-5deg);letter-spacing:.08em}
+.record-copy{flex:1;display:flex;flex-direction:column;justify-content:center}
+.record-copy[hidden]{display:none}
+.record-kicker{font-size:18px;letter-spacing:.13em;margin:0 0 14px;color:#8a6544}
+h1,h2,p{margin:0}
+.intro-title{font-size:70px;line-height:1.04;font-weight:700;letter-spacing:.09em;color:#302217;margin-bottom:12px}
+.intro-en{font:27px/1.32 var(--en);margin-bottom:28px;color:#57402a}
+.intro-desc{font:23px/1.6 var(--zh);letter-spacing:.075em;color:#59432e}
+.intro-desc-en{font:18px/1.55 var(--en);margin-top:8px;color:#77593e}
+.result{padding-top:12px;justify-content:flex-start}
+.result .record-kicker{margin:8px 0 9px}
+.reward-name-zh{font:700 65px/1.12 var(--zh);letter-spacing:.08em;color:#302217}
+.reward-name-en{font:26px/1.25 var(--en);margin:7px 0 21px;color:#6e492f}
+.detail-divider{height:1px;background:#b98d5e;width:69px;margin:0 0 16px}
+.reward-desc-zh{font:22px/1.7 var(--zh);letter-spacing:.035em;color:#4f3d2c}
+.reward-desc-en{font:18px/1.55 var(--en);margin:10px 0 0;color:#6e5539}
+.actions{padding-top:21px;border-top:1px solid #a6845899;display:flex;align-items:center;justify-content:flex-start;gap:15px;flex-shrink:0}
+.draw-btn,.again-btn{border:3px double #cda474;box-shadow:0 2px 0 #5c2419,0 5px 9px #8e5e3a68,inset 0 0 0 4px #a95f3c;background:linear-gradient(160deg,#90442b,#70291e 72%);color:#f4dfbe;min-width:220px;padding:12px 23px;font:400 27px/1.2 var(--zh);letter-spacing:.15em;position:relative;transition:filter .18s,transform .18s}
+.draw-btn::before,.again-btn::before{content:"";position:absolute;inset:0;background:var(--grain);opacity:.2;mix-blend-mode:overlay;pointer-events:none}
+.draw-btn small,.again-btn small{display:block;font:16px/1.4 var(--en);letter-spacing:.03em;margin-top:4px}
+.draw-btn:hover,.again-btn:hover,.draw-btn:focus-visible,.again-btn:focus-visible{filter:brightness(1.2);outline:2px solid #8a3322;outline-offset:4px}
+.draw-btn:active,.again-btn:active{transform:translateY(2px)}
+.draw-btn:disabled,.again-btn:disabled{opacity:.55;cursor:default}
+.draw-btn[hidden],.again-btn[hidden]{display:none}
+.folio{font:14px/1.5 var(--en);color:#7e5939;margin-left:auto;text-align:right}
+.folio span{display:block;font:16px/1.5 var(--zh);letter-spacing:.1em;color:#7e5939}
+.reveal-copy{animation:appear .5s both}
+@keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.archive-caption{position:absolute;left:0;bottom:-34px;right:18px;font:14px/1.4 var(--en);color:#e7caaa;text-shadow:0 2px 5px #000;text-align:center;letter-spacing:.035em}
+.archive-caption span{font:17px/1.4 var(--zh);margin-right:15px;letter-spacing:.1em}
+.foot-note{position:absolute;left:67px;bottom:20px;right:67px;margin:0;text-align:right;color:#c5a988;text-shadow:0 1px 4px #000;font:15px/1.4 var(--en)}
+.foot-note span{font:16px/1.4 var(--zh);letter-spacing:.08em;margin-right:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0ms!important}}
+@media(max-width:680px) and (orientation:portrait){
+  .stage{width:620px;height:1060px}
+  .exhibition-title{left:42px;top:26px}
+  .composition{display:flex;flex-direction:column;left:30px;top:105px;width:560px;height:900px;align-items:center}
+  .archive{flex-shrink:0;transform:scale(.72);transform-origin:top center;margin-bottom:-117px}
+  .record-shell{width:560px;height:535px;flex-shrink:0;margin:0;padding:0;z-index:3;top:-40px}
+  .record-content{inset:31px 35px}
+  .record-header{height:78px}
+  .intro-title{font-size:59px}
+  .record-copy{min-height:0}
+  .result .reward-name-zh{font-size:52px}
+  .result .reward-name-en{font-size:22px;margin-bottom:13px}
+  .result .reward-desc-zh{font-size:19px}
+  .result .reward-desc-en{font-size:16px}
+  .foot-note{display:none}
+  .actions{padding-top:14px}
+}
+/* Results retain the lower margin even for the longest bilingual record. */
+.record-copy{min-height:0}
+.result{padding-top:7px}
+.result .record-kicker{margin:4px 0 5px}
+.result .reward-name-zh{font-size:57px}
+.result .reward-name-en{font-size:24px;margin:6px 0 13px}
+.result .detail-divider{margin-bottom:11px}
+.result .reward-desc-zh{font-size:20px;line-height:1.55}
+.result .reward-desc-en{font-size:17px;line-height:1.45;margin-top:8px}
+.lid{cursor:pointer}
+.lid:hover .clasp{filter:brightness(1.15)}
+@media(max-width:680px) and (orientation:portrait){.result .reward-name-zh{font-size:46px}.result .reward-name-en{font-size:22px}.result .reward-desc-zh{font-size:18px}.result .reward-desc-en{font-size:16px}}
+.draw-btn,.again-btn,.draw-btn *, .again-btn *{font-weight:400!important;font-synthesis:none}
+</style>
+<link rel="stylesheet" href="../css/interaction-paper.css?v=1">
+</head>
+<body class="interaction-themed theme-reward">
+<main class="stage" id="stage" aria-label="西周赏赐 · 器物之赐 / Gifts of the Western Zhou">
+<header class="exhibition-title"><div><span>西周赏赐 · 器物之赐</span><small>Gifts of the Western Zhou</small></div></header>
+<div class="composition">
+  <div class="archive" id="archive">
+    <div class="archive-base">
+      <div class="tray">
+        <div class="image-fallback" id="imagePlaceholder" aria-hidden="true">封赏未启<span>Reward not yet revealed</span></div>
+        <img class="artifact-photo" id="rewardImage" alt="">
+      </div>
+    </div>
+    <div class="lid" id="lid" aria-hidden="true">
+      <div class="meander top"></div><div class="meander bottom"></div>
+      <div class="lid-panel">
+        <div class="label-gift">封赏<span>Sealed gift</span></div>
+        <img src="./images/ding-transparent.png" alt="">
+      </div>
+      <div class="clasp">启封</div>
+    </div>
+    <p class="archive-caption"><span id="captionZh">封赏锦匣</span><span id="captionEn">The sealed gift chest</span></p>
+  </div>
+  <div class="record-shell">
+    <article class="record" aria-label="赏赐簿 / Register of rewards">
+      <div class="record-content">
+        <header class="record-header">
+          <div><div class="ch">赏赐簿</div><span class="eng">Register of royal rewards</span></div>
+          <div class="seal-tag" aria-hidden="true">西周<br>礼赐</div>
+        </header>
+        <section class="record-copy" id="intro">
+          <p class="record-kicker">一赐一物，皆有所自</p>
+          <h1 class="intro-title">器物之赐</h1>
+          <p class="intro-en">Every gift has its own story.</p>
+          <p class="intro-desc">启封锦匣，领受一份来自西周的赏赐。</p>
+          <p class="intro-desc-en">Open the chest and discover a gift from the Western Zhou.</p>
+        </section>
+        <section class="record-copy result" id="rewardDetail" aria-live="polite" hidden>
+          <p class="record-kicker">所获赏赐 / Your reward</p>
+          <h2 class="reward-name-zh" id="rewardNameZh"></h2>
+          <p class="reward-name-en" id="rewardNameEn"></p>
+          <div class="detail-divider"></div>
+          <p class="reward-desc-zh" id="rewardDescZh"></p>
+          <p class="reward-desc-en" id="rewardDescEn"></p>
+        </section>
+        <div class="actions">
+          <button type="button" class="draw-btn" id="drawBtn"><span id="drawBtnLabel">抽取赏赐</span><small id="drawBtnEn">Draw reward</small></button>
+          <button type="button" class="again-btn" id="againBtn" hidden>再抽一次<small>Draw again</small></button>
+          <div class="folio"><span>赏赐之礼</span>Rewards of rites</div>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+<p class="foot-note"><span>一物一礼</span>Vessels and gifts of honour</p>
+</main>
+<script>
+(function(){
+'use strict';
+var rewards = [
+        {
+          id: 'cowrie',
+          nameZh: '海贝',
+          nameEn: 'Cowrie Shells',
+          img: './images/cowrie.webp',
+          descZh: '财富之赐。海贝可在特定的经济与礼赠环境中具有财富意义。',
+          descEn: 'A gift of wealth. Cowrie shells carried economic and ceremonial value in certain contexts.'
+        },
+        {
+          id: 'chariot',
+          nameZh: '车马',
+          nameEn: 'Chariot and Horses',
+          img: './images/chariot.webp',
+          descZh: '贵族生活与军事活动的重要资源，亦可成为王室嘉奖的赐物。',
+          descEn: 'Important resources in aristocratic life and warfare, bestowed as marks of royal recognition.'
+        },
+        {
+          id: 'bow',
+          nameZh: '弓矢',
+          nameEn: 'Bow and Arrows',
+          img: './images/bow-arrows.webp',
+          descZh: '与军事能力和贵族身份密切相关，见于虢季子白盘的赏赐记录。',
+          descEn: 'Closely connected with military service and aristocratic identity, these appear among the rewards recorded on the Guo Ji Zibai Pan.'
+        },
+        {
+          id: 'axe',
+          nameZh: '斧钺',
+          nameEn: 'Axe and Yue',
+          img: './images/axe.webp',
+          descZh: '在特定礼制语境中，可以象征军事权力与受赐者的责任。',
+          descEn: 'In certain ceremonial contexts, an axe could symbolise military authority and the responsibilities entrusted to its recipient.'
+        }
+      ];
+const byId=id=>document.getElementById(id);
+const archive=byId('archive'), draw=byId('drawBtn'), again=byId('againBtn'), photo=byId('rewardImage'), placeholder=byId('imagePlaceholder'), intro=byId('intro'), result=byId('rewardDetail');
+let locked=false, state='sealed', lastClickAt=0, timer=0;
+function fit(){
+  const portrait=matchMedia('(max-width:680px) and (orientation:portrait)').matches;
+  const w=portrait?620:1440,h=portrait?1060:810;
+  document.documentElement.style.setProperty('--scale',Math.min(innerWidth/w,innerHeight/h));
+}
+fit();addEventListener('resize',fit);
+function setImage(r){
+  placeholder.innerHTML='';
+  const name=document.createTextNode(r.nameZh), en=document.createElement('span');en.textContent=r.nameEn;
+  placeholder.append(name,en);placeholder.hidden=false;
+  placeholder.style.display='grid';
+  photo.alt=r.nameZh+' / '+r.nameEn;
+  photo.onload=()=>{placeholder.style.display='none';photo.style.visibility='visible'};
+  photo.onerror=()=>{placeholder.style.display='grid';photo.style.visibility='hidden'};
+  photo.style.visibility='hidden';photo.src=r.img;
+  if(photo.complete&&photo.naturalWidth){placeholder.style.display='none';photo.style.visibility='visible'}
+}
+function fillReward(r){
+ byId('rewardNameZh').textContent=r.nameZh;byId('rewardNameEn').textContent=r.nameEn;byId('rewardDescZh').textContent=r.descZh;byId('rewardDescEn').textContent=r.descEn;
+ byId('captionZh').textContent=r.nameZh;byId('captionEn').textContent=r.nameEn;
+ setImage(r);
+}
+const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?20:1050;
+function begin(){
+ if(locked||state!=='sealed'||Date.now()-lastClickAt<350)return;lastClickAt=Date.now();locked=true;state='opening';
+ draw.disabled=true;byId('drawBtnLabel').textContent='正在抽取…';byId('drawBtnEn').textContent='Drawing reward…';
+ fillReward(rewards[Math.floor(Math.random()*rewards.length)]);
+ archive.classList.add('revealed');
+ clearTimeout(timer);
+ timer=setTimeout(()=>{
+   intro.hidden=true;result.hidden=false;result.classList.remove('reveal-copy');void result.offsetWidth;result.classList.add('reveal-copy');
+   draw.hidden=true;again.hidden=false;again.disabled=false;state='open';locked=false;again.focus({preventScroll:true});
+ },motion());
+}
+function reset(){
+ if(locked||state!=='open')return;locked=true;state='closing';again.disabled=true;archive.classList.remove('revealed');
+ clearTimeout(timer);
+ timer=setTimeout(()=>{
+  result.hidden=true;intro.hidden=false;intro.classList.remove('reveal-copy');void intro.offsetWidth;intro.classList.add('reveal-copy');again.hidden=true;draw.hidden=false;draw.disabled=false;
+  byId('drawBtnLabel').textContent='抽取赏赐';byId('drawBtnEn').textContent='Draw reward';byId('captionZh').textContent='封赏锦匣';byId('captionEn').textContent='The sealed gift chest';
+  state='sealed';locked=false;draw.focus({preventScroll:true});
+ },motion());
+}
+draw.addEventListener('click',begin);byId('lid').addEventListener('click',begin);again.addEventListener('click',reset);
+})();
+</script>
+</body>
+</html>
