@@ -442,12 +442,12 @@ function buildLights(data) {
     lights.push(light);
   });
 
-  // Local lintel downlight: the Royal Feast header (Frame_27) ends at y=8.61, z=-5.70.
-  // A thin horizontal panel directly below it emits vertically down; this
-  // brightens the entrance beneath the gauze without altering any hall lamp.
-  const feastLintel = new THREE.RectAreaLight(0xffe6c6, 1.6, 10.5, 0.8);
+  // Local Royal Feast ceiling downlight between header z=-5.70 and curtains z=-7.40.
+  // A thin horizontal panel at the ceiling emits vertically down; this
+  // reaches the cloth headings without altering any other hall lamp.
+  const feastLintel = new THREE.RectAreaLight(0xffe6c6, 2.2, 12.0, 1.2);
   feastLintel.name = 'RoyalFeastLintelDownlight';
-  feastLintel.position.set(0, 8.45, -5.70);
+  feastLintel.position.set(0, 12.78, -6.10);
   feastLintel.rotation.x = -Math.PI / 2;
   scene.add(feastLintel);
   lights.push(feastLintel);
