@@ -5,6 +5,10 @@ const specs = [
  {id:'guo',en:'Guo Ji Zi Bai pan',label:'虢季子白盘 · 观器',url:'展品3d展示模型/虢季子白盘.html',pos:[0.08,3.0,45.88],mesh:'geometry_0',kind:'exhibit',range:6.5},
  {id:'duo',en:'Duo You ding',label:'多友鼎 · 观器',url:'展品3d展示模型/多友鼎.html',pos:[-3.83,3.3,40.95],mesh:'geometry_0.001',kind:'exhibit',range:6.5},
  {id:'invitation',en:'Receive invitation',label:'领取邀请函',url:'邀请函.html',automatic:true,pos:[-5.38804,3.67671,5.93374],range:9},
+ {id:'figure-welcome',en:'Welcoming the guest',label:'以礼待宾',url:'人物展签-迎宾.html',pos:[-3.88,3.95,28.05],figures:['Group79','Group79001'],range:9},
+ {id:'figure-bow',en:'Ceremonial greetings',label:'揖让之礼',url:'人物展签-揖让.html',pos:[3.31,3.95,24.02],figures:['Group79002','Group79003','Group79004'],range:9},
+ {id:'figure-robe',en:'Ceremonial robe',label:'周朝衮服',url:'人物展签-衮服.html',pos:[-5.08,4.75,6.40],figures:['Group79005'],range:8},
+ {id:'figure-place',en:'Finding one’s place',label:'庭中列位',url:'人物展签-列位.html',pos:[4.87,4.1,10.69],figures:['Group79006'],range:8},
  {id:'sandtable',en:'Explore the banquet table',label:'沙盘 · 宴席导览',url:'沙盘导览.html',pos:[0.0256,3.65,9.42],range:10},
  {id:'wine',en:'Wine ritual',label:'酒礼动画',url:'酒动画 透明底.html',pos:[-4.8,4.15,-9.5],range:7},
  {id:'quiz',en:'Banquet quiz',label:'答题小游戏',url:'答题小游戏.html',pos:[4.7,4.1,-23.5],range:7},
@@ -57,6 +61,53 @@ function start(){
  const previousPosition=camera.position.clone();
  const invitation=specs.find(s=>s.id==='invitation');
  for(const spec of specs){spec.anchor=new THREE.Vector3(...spec.pos);if(spec.mesh){const obj=scene.getObjectByName(spec.mesh);if(obj){const box=new THREE.Box3().setFromObject(obj);if(!box.isEmpty()){box.getCenter(spec.anchor);spec.anchor.y=box.max.y+.18;}}}}
+ // The red label stays available, and visitors can also tap the actual cut-outs.
+ // Distinguish intentional taps from drag-to-look; ignore transparent texels.
+ const figureSpecs=specs.filter(s=>s.figures);
+ const normalizeName=n=>String(n).replace(/[ ._]/g,'');
+ const figureRoots=[];
+ scene.traverse(o=>{const key=normalizeName(o.name);const spec=figureSpecs.find(s=>s.figures.includes(key));if(spec)figureRoots.push({object:o,spec});});
+ const canvas=window.__showroom.renderer.domElement;
+ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),alphaCache=new WeakMap();
+ function opaqueFigureHit(hit){
+   const mat=Array.isArray(hit.object.material)?hit.object.material[hit.face?.materialIndex||0]:hit.object.material;
+   const map=mat?.map,img=map?.image;
+   if(!hit.uv||!img||!img.width||!img.height)return true;
+   try{
+     let cached=alphaCache.get(map);
+     if(!cached||cached.image!==img){
+       const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+       const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0);
+       cached={image:img,width:c.width,height:c.height,pixels:ctx.getImageData(0,0,c.width,c.height).data};alphaCache.set(map,cached);
+     }
+     const uv=map.transformUv(hit.uv.clone());
+     const x=Math.min(cached.width-1,Math.max(0,Math.floor(uv.x*cached.width)));
+     const y=Math.min(cached.height-1,Math.max(0,Math.floor(uv.y*cached.height)));
+     return cached.pixels[(y*cached.width+x)*4+3]>64;
+   }catch{return true;}
+ }
+ let down=null;
+ canvas.addEventListener('pointerdown',e=>{
+   if(active||window.__museumInteractionOpen||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0)){down=null;return;}
+   down={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+ });
+ canvas.addEventListener('pointermove',e=>{if(down?.id===e.pointerId&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>7)down.moved=true;});
+ canvas.addEventListener('pointercancel',()=>{down=null;});
+ canvas.addEventListener('pointerup',e=>{
+   const begin=down;down=null;
+   if(!begin||begin.id!==e.pointerId||begin.moved||Math.hypot(e.clientX-begin.x,e.clientY-begin.y)>7||active||window.__museumInteractionOpen)return;
+   const rect=canvas.getBoundingClientRect();
+   ndc.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);
+   ray.setFromCamera(ndc,camera);
+   const nearby=figureRoots.filter(f=>camera.position.distanceTo(f.spec.anchor)<f.spec.range);
+   const hits=ray.intersectObjects(nearby.map(f=>f.object),true);
+   for(const hit of hits){
+     if(!opaqueFigureHit(hit))continue;
+     let node=hit.object,entry=null;
+     while(node&&!entry){entry=nearby.find(f=>f.object===node);node=node.parent;}
+     if(entry&&hit.distance<entry.spec.range){open(entry.spec,entry.spec.button);break;}
+   }
+ });
  tip.hidden=false;
  function draw(){
   frame=requestAnimationFrame(draw);camera.updateMatrixWorld();
