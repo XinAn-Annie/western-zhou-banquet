@@ -19,21 +19,21 @@ function fineGrain(c,w,h,seed,strength=.11){
  }
 }
 function cork(c,w,h){
- const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#cfac76');g.addColorStop(.55,'#b78d56');g.addColorStop(1,'#9b7144');c.fillStyle=g;c.fillRect(0,0,w,h);
+ const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#79523b');g.addColorStop(.55,'#62402c');g.addColorStop(1,'#4e3426');c.fillStyle=g;c.fillRect(0,0,w,h);
  const r=rand(431);
- const colors=['#83542d58','#895c3069','#996b3d82','#d9b786bb','#f0c99165','#6f462b4b','#b0804d99','#e4bc8170'];
+ const colors=['#3e2b2058','#50332669','#69442e82','#a68058a0','#ac89634c','#38251c4b','#855d4099','#946d4b70'];
  for(let i=0;i<65000;i++){
   const x=r()*w,y=r()*h,rx=.6+r()*3.8,ry=.6+r()*2.9;
   c.fillStyle=colors[Math.floor(r()*colors.length)];c.beginPath();c.ellipse(x,y,rx,ry,r()*Math.PI,0,Math.PI*2);c.fill();
  }
- fineGrain(c,w,h,2012,.10);
+ fineGrain(c,w,h,2012,.065);
 }
 function screw(c,x,y){
  const g=c.createRadialGradient(x-2,y-2,1,x,y,8);g.addColorStop(0,'#f0d7a4');g.addColorStop(.45,'#a98752');g.addColorStop(1,'#51412a');
  c.fillStyle=g;c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill();c.strokeStyle='#4b3b25aa';c.lineWidth=1.5;c.beginPath();c.moveTo(x-3.5,y+1.6);c.lineTo(x+3.5,y-1.6);c.stroke();
 }
 function woodRail(c,x,y,w,h,seed=10){
- const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#e1c89d');g.addColorStop(.15,'#d7b986');g.addColorStop(.8,'#be9562');g.addColorStop(1,'#9f7349');
+ const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#977052');g.addColorStop(.15,'#80583c');g.addColorStop(.8,'#66412d');g.addColorStop(1,'#4b3023');
  c.save();c.shadowColor='#392a1b66';c.shadowBlur=6;c.shadowOffsetY=4;c.fillStyle=g;c.fillRect(x,y,w,h);c.shadowColor='transparent';
  const r=rand(seed);
  c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
@@ -93,11 +93,11 @@ function boardBase(){
  const b=document.createElement('canvas');b.width=WIDTH;b.height=HEIGHT;const c=b.getContext('2d',{alpha:false});
  cork(c,WIDTH,HEIGHT);
  // Four modest natural-wood rails; open spaces remain natural cork, not digital slots.
- const edge=17;c.strokeStyle='#be9a6b';c.lineWidth=edge;c.strokeRect(edge/2,edge/2,WIDTH-edge,HEIGHT-edge);
+ const edge=17;c.strokeStyle='#775036';c.lineWidth=edge;c.strokeRect(edge/2,edge/2,WIDTH-edge,HEIGHT-edge);
  woodRail(c,16,16,WIDTH-32,26,91);woodRail(c,16,HEIGHT-42,WIDTH-32,26,92);
  // Pale paper sign, mounted on timber, with readable ink and a small cinnabar seal.
  woodRail(c,49,60,WIDTH-98,226,71);
- c.fillStyle='#e7d4b2';c.fillRect(66,72,WIDTH-132,202);
+ c.fillStyle='#d9c19a';c.fillRect(66,72,WIDTH-132,202);
  fineGrain(c,WIDTH,HEIGHT,781,.065);
  screw(c,78,83);screw(c,WIDTH-78,83);screw(c,78,263);screw(c,WIDTH-78,263);
  c.fillStyle='#352b22';c.textAlign='center';c.textBaseline='alphabetic';
@@ -105,7 +105,7 @@ function boardBase(){
  c.fillStyle='#624b36';c.font='31px Georgia,"Times New Roman",serif';c.fillText('Banquet Traditions Around the World',WIDTH/2,210);
  c.fillStyle='#963d2a';c.lineWidth=3;c.strokeStyle='#963d2a';c.strokeRect(WIDTH-176,119,51,51);c.font='21px "KaiTi","SimSun",serif';c.fillText('宴',WIDTH-150,151);
  c.fillStyle='#5e432d';c.font='27px "Songti SC","SimSun",serif';c.fillText('分享你文化中的宴饮传统',WIDTH/2,251);
- c.fillStyle='#493523';c.font='23px Georgia,serif';c.fillText('Share a feast tradition from your culture.',WIDTH/2,327);
+ c.fillStyle='#e4cda9';c.font='23px Georgia,serif';c.fillText('Share a feast tradition from your culture.',WIDTH/2,327);
  const rails=[373,621,869,1117];
  rails.forEach((y,i)=>{woodRail(c,40,y,WIDTH-80,38,800+i);screw(c,61,y+18);screw(c,WIDTH-61,y+18)});
  return textureCache=b;
@@ -119,9 +119,9 @@ function drawBoard(canvas,notes,status='loading'){
   note(c,n,cx,y,i);
  }
  if(!recent.length){
-  c.fillStyle='#6b4e34';c.textAlign='center';c.font='29px "Songti SC","SimSun",serif';c.fillText('静候四方宾客的分享',WIDTH/2,720);c.font='23px Georgia,serif';c.fillText('Awaiting traditions from our guests.',WIDTH/2,757);
+  c.fillStyle='#d8bb91';c.textAlign='center';c.font='29px "Songti SC","SimSun",serif';c.fillText('静候四方宾客的分享',WIDTH/2,720);c.font='23px Georgia,serif';c.fillText('Awaiting traditions from our guests.',WIDTH/2,757);
  }
- c.fillStyle='#513b29';c.textAlign='center';c.font='23px "Songti SC","SimSun",serif';c.fillText('点击互动点，分享宴饮习俗',WIDTH/2,1401);
+ c.fillStyle='#e0c599';c.textAlign='center';c.font='23px "Songti SC","SimSun",serif';c.fillText('点击互动点，分享宴饮习俗',WIDTH/2,1401);
  c.font='18px Georgia,serif';c.fillText(status==='offline'?'暂时离线 · Offline, showing last fetched notes':status==='loading'?'连接留言墙中 · Connecting to guestbook':'最新 16 条 · Latest 16 public traditions',WIDTH/2,1428);
 }
 
@@ -131,7 +131,7 @@ export function installGuestbookBoard(scene,THREE,camera) {
   group.name='museum-guestbook-board';
   group.position.set(BOARD.x,BOARD.y,BOARD.z);
   group.rotation.y=-Math.PI/2;
-  const rear = new THREE.Mesh(new THREE.BoxGeometry(BOARD.width,BOARD.height,.12),new THREE.MeshBasicMaterial({color:0x987044,toneMapped:false}));
+  const rear = new THREE.Mesh(new THREE.BoxGeometry(BOARD.width,BOARD.height,.12),new THREE.MeshBasicMaterial({color:0x69462f,toneMapped:false}));
   group.add(rear);
   const canvas=document.createElement('canvas');canvas.width=WIDTH;canvas.height=HEIGHT;
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;

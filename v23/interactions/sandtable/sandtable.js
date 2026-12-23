@@ -8,7 +8,7 @@ const labels=[
 ];
 const canvas=document.querySelector('#scene'),viewer=document.querySelector('.viewer'),tabs=[...document.querySelectorAll('[data-side]')];
 const label=(s)=>labels[s];
-let current=-1,ready=false,angle=0,targetAngle=0,pitch=.48,targetPitch=.48,zoom=1,targetZoom=1,dragging=false,downX=0,downY=0,lastX=0,lastY=0,moved=false,reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let current=-1,ready=false,angle=0,targetAngle=0,pitch=.34,targetPitch=.34,zoom=1,targetZoom=1,dragging=false,downX=0,downY=0,lastX=0,lastY=0,moved=false,reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAU=Math.PI*2,STEP=Math.PI/2,normalize=(v)=>((v%TAU)+TAU)%TAU,sector=(v)=>Math.round(normalize(v)/STEP)%4;
 function renderLabel(side){
  if(side===current)return;current=side;
@@ -22,11 +22,11 @@ function renderLabel(side){
 }
 function turnTo(side){
  const target=(side%4+4)%4*STEP;
- targetAngle=target+Math.round((angle-target)/TAU)*TAU;targetPitch=.48;
+ targetAngle=target+Math.round((angle-target)/TAU)*TAU;targetPitch=.34;
  renderLabel((side%4+4)%4);
 }
 tabs.forEach((t,i)=>t.addEventListener('click',()=>turnTo(i)));
-document.querySelector('#reset').addEventListener('click',()=>{turnTo(0);targetZoom=1;targetPitch=.48;});
+document.querySelector('#reset').addEventListener('click',()=>{turnTo(0);targetZoom=1;targetPitch=.34;});
 const dialog=document.querySelector('#sourceDialog');
 document.querySelector('#sourceOpen').addEventListener('click',()=>{document.querySelector('#sourceImage').src='sandtable/panel-'+label(current<0?0:current).image+'.png';dialog.showModal()});
 document.querySelector('#sourceClose').addEventListener('click',()=>dialog.close());
@@ -43,7 +43,9 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.08;
 renderer.clippingPlanes=[new THREE.Plane(new THREE.Vector3(0,1,0),-.20)];
 const scene=new THREE.Scene();
-const camera=new THREE.OrthographicCamera(-4,4,3.2,-3.2,.1,80);
+// Match the original exhibit photography: real perspective, with a low elevated orbit.
+const camera=new THREE.PerspectiveCamera(39,1,.1,80);
+let orbitDistance=7.7;
 const ambient=new THREE.HemisphereLight(0xffedcd,0x6f4a35,2.05);scene.add(ambient);
 const key=new THREE.DirectionalLight(0xffecd0,3.0);key.position.set(6,9,7);scene.add(key);
 const fill=new THREE.DirectionalLight(0xffd5a5,1.6);fill.position.set(-5,5,-4);scene.add(fill);
@@ -60,8 +62,10 @@ loadModel();
 function resize(){
  let w=viewer.clientWidth,h=viewer.clientHeight;
  if(!w||!h)return;
- renderer.setSize(w,h,false);let aspect=w/h;let height=Math.max(4.4,6.35/aspect);
- camera.left=-height*aspect*.5;camera.right=height*aspect*.5;camera.top=height*.5;camera.bottom=-height*.5;
+ renderer.setSize(w,h,false);let aspect=w/h;camera.aspect=aspect;
+ const verticalSpan=2*Math.tan(THREE.MathUtils.degToRad(camera.fov*.5));
+ // Maintain a comfortably framed full diorama even on narrower screens.
+ orbitDistance=Math.max(7.7,6.6/(verticalSpan*aspect),4.4/verticalSpan);
  camera.updateProjectionMatrix();dirty=true;
 }
 new ResizeObserver(resize).observe(viewer);resize();
@@ -75,7 +79,7 @@ canvas.addEventListener('pointermove',e=>{
  if(!dragging)return;
  let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
  if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)>4)moved=true;
- targetAngle-=dx*.010;targetPitch=Math.max(.31,Math.min(.86,targetPitch+dy*.004));
+ targetAngle-=dx*.010;targetPitch=Math.max(.18,Math.min(.72,targetPitch+dy*.004));
  angle=targetAngle;pitch=targetPitch;renderLabel(sector(angle));
 });
 function endDrag(e){
@@ -85,14 +89,14 @@ function endDrag(e){
 }
 canvas.addEventListener('pointerup',endDrag);canvas.addEventListener('pointercancel',endDrag);
 canvas.addEventListener('wheel',e=>{e.preventDefault();targetZoom=Math.min(1.43,Math.max(.7,targetZoom*Math.exp(-e.deltaY*.001)))},{passive:false});
-canvas.addEventListener('dblclick',()=>{turnTo(sector(angle));targetZoom=1;targetPitch=.48});
+canvas.addEventListener('dblclick',()=>{turnTo(sector(angle));targetZoom=1;targetPitch=.34});
 canvas.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();turnTo((sector(targetAngle)+(e.key==='ArrowRight'?1:-1)+4)%4)}else if(e.key==='+'||e.key==='='){targetZoom=Math.min(1.43,targetZoom+.10)}else if(e.key==='-'){targetZoom=Math.max(.7,targetZoom-.10)}});
 function frame(now=performance.now()){
  requestAnimationFrame(frame);
  const dt=Math.min(.6,Math.max(0,(now-lastFrame)/1000));lastFrame=now;let f=reduceMotion?1:1-Math.exp(-dt/.145);
  if(!dragging){angle+=(targetAngle-angle)*f;pitch+=(targetPitch-pitch)*f;}
  zoom+=(targetZoom-zoom)*f;camera.zoom=zoom;camera.updateProjectionMatrix();
- const radius=14,lookY=.67;
+ const radius=orbitDistance,lookY=.70;
  camera.position.set(radius*Math.cos(pitch)*Math.sin(angle),lookY+radius*Math.sin(pitch),radius*Math.cos(pitch)*Math.cos(angle));
  camera.lookAt(0,lookY,0);
  if(dirty||Math.abs(angle-lastDraw[0])>.0006||Math.abs(pitch-lastDraw[1])>.0006||Math.abs(zoom-lastDraw[2])>.0006){renderer.render(scene,camera);lastDraw=[angle,pitch,zoom];dirty=false;}
@@ -101,4 +105,4 @@ function frame(now=performance.now()){
  if(dragging)renderLabel(sector(angle));
 }
 frame();
-window.__sandtable={get current(){return current},get angle(){return angle},get ready(){return ready},get zoom(){return zoom},get pitch(){return pitch},go:turnTo};
+window.__sandtable={get current(){return current},get angle(){return angle},get ready(){return ready},get zoom(){return zoom},get pitch(){return pitch},get cameraType(){return camera.type},get cameraDistance(){return orbitDistance},go:turnTo};

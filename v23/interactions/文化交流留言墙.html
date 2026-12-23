@@ -94,6 +94,16 @@ textarea{height:clamp(105px,15vh,160px);min-height:105px}
 @media(max-width:850px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px) and (orientation:portrait){.layout{grid-template-columns:1fr}.notes{grid-template-columns:repeat(2,minmax(0,1fr));max-height:420px}.note{min-height:145px}.wall{padding:24px}.heading h1{font-size:37px}.subtitle{font-size:19px}}
 
+
+/* Warm walnut corkboard: darkened to match the exhibition's timber and red walls. */
+.wall{color:#ead9ba;background-color:#67452f;background-image:radial-gradient(ellipse at 48% 18%,#9b72584d,transparent 58%),radial-gradient(ellipse at 12% 89%,#3e292366,transparent 66%);box-shadow:0 12px 26px #0007,inset 0 0 0 8px #80583c,inset 0 0 0 9px #442a1c;}
+.wall-heading{border-bottom-color:#b9956966}
+.wall-heading h2,.count span{color:#f0dfc0}
+.wall-heading h2 span,.count{color:#d8b992}
+.notes{scrollbar-color:#b68a62 #4d3224}
+.empty,.empty small{color:#e2c6a2}
+.wall-footer{border-top-color:#b9956966;color:#e3c9a8}
+.curator-link{color:#f0d7b1}.curator-link:focus-visible{outline-color:#f0d7b1}
 </style>
 </head>
 <body>
