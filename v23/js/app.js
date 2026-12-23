@@ -418,6 +418,8 @@ function buildLights(data) {
     const light = new THREE.RectAreaLight(0xffffff, 0, 1, 1);
     const c = spec.color;
     light.color.setRGB(c[0] * WARM_TINT.r, c[1] * WARM_TINT.g, c[2] * WARM_TINT.b);
+    // First hall only: warmer amber-white fill, preserving the tuned gain.
+    if (spec.name === '聚光') light.color.setHex(0xffdead);
     light.width = spec.size;
     light.height = spec.sizeY || spec.size;
     light.intensity = specIntensity(spec) * (LIGHT_GAIN[spec.name] ?? 1);
@@ -439,6 +441,16 @@ function buildLights(data) {
     scene.add(light);
     lights.push(light);
   });
+
+  // Local lintel downlight: the Royal Feast header (Frame_27) ends at y=8.61, z=-5.70.
+  // A thin horizontal panel directly below it emits vertically down; this
+  // brightens the entrance beneath the gauze without altering any hall lamp.
+  const feastLintel = new THREE.RectAreaLight(0xffe6c6, 1.6, 10.5, 0.8);
+  feastLintel.name = 'RoyalFeastLintelDownlight';
+  feastLintel.position.set(0, 8.45, -5.70);
+  feastLintel.rotation.x = -Math.PI / 2;
+  scene.add(feastLintel);
+  lights.push(feastLintel);
 
   console.info('[展厅布光] 静态面光 ' + lights.length + '/' + data.length,
     chosen.map((s) => s.name + '@z' + s.pos[2].toFixed(0)).join(' '));
