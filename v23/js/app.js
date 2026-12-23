@@ -19,7 +19,7 @@
 // make the glass and polished stone read correctly.
 
 import * as THREE from 'three';
-import { installGuestbookBoard } from './guestbook-board.js?v=2';
+import { installGuestbookBoard } from './guestbook-board.js?v=3';
 import { installBanquetWallVideos } from './banquet-wall-videos.js?v=1';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js?v=21';
 import { EXRLoader } from '../vendor/three/EXRLoader.js?v=21';

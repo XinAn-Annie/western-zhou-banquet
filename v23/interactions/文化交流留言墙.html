@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>宴会回声 · 留言交流 | Voices across time</title>
+<title>四方宴语 · 文化交流 | Banquet Traditions Around the World</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:light;--ink:#32221b;--red:#953b2b;--paper:#ead0a5;--en:Georgia,"Times New Roman",serif;--zh:"Songti SC","STSong","SimSun",serif;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.64' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.85'/%3E%3C/svg%3E")}
@@ -30,7 +30,7 @@ textarea::placeholder{font-size:.77em;color:#8f7057}
 textarea:focus{box-shadow:0 2px #a14431}
 textarea[aria-invalid=true]{box-shadow:0 2px #9f332b}
 .meta{display:flex;justify-content:space-between;gap:8px;align-items:center;font:clamp(10px,1vw,14px)/1.4 var(--en);color:#8e6546}
-.meta span:first-child{font-family:var(--zh)}
+.meta span:first-child{font-family:var(--zh)}#counter{flex-shrink:0;white-space:nowrap}
 .feedback{min-height:1.2em;line-height:1.4;font-size:clamp(12px,1.2vw,16px);color:#8b3529}
 .feedback.ok{color:#5d5a31}
 .action{align-self:flex-start;border:3px double #cda474;box-shadow:inset 0 0 0 3px #a95f3c,0 3px 4px #6d3e2e4d;background:#853c2c;color:#f8e6c6;padding:9px 22px;min-width:170px;font-size:clamp(18px,2vw,26px);font-weight:700;letter-spacing:.15em;cursor:pointer}
@@ -55,6 +55,45 @@ textarea[aria-invalid=true]{box-shadow:0 2px #9f332b}
 .wall-footer span{display:block;font:13px/1.4 var(--en)}
 @media(max-width:680px) and (orientation:portrait){html,body{overflow:auto}.stage{height:auto;min-height:100%;padding:18px 14px;justify-content:flex-start}.layout{grid-template-columns:1fr;gap:20px}.paper-inner{padding:24px}.wall{padding:18px}.notes{max-height:360px}.empty{min-height:150px}.heading h1{font-size:36px}.invite-copy{font-size:16px}.seal{width:45px;height:45px}.brand{font-size:17px}}
 @media(max-height:520px) and (orientation:landscape){html,body{overflow:auto}.stage{height:auto;min-height:100%;padding:10px 24px}.paper-inner{padding:17px}.layout{gap:18px}textarea{min-height:85px;height:85px}.notes{max-height:220px}.empty{min-height:130px}}
+/* Refined cultural-exchange display, natural cork and hanging paper slips. */
+.layout{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(20px,2.7vw,41px)}
+.heading h1{font-size:clamp(30px,4.35vw,62px)}
+.subtitle{font-size:clamp(15px,1.8vw,22px);max-width:330px;line-height:1.28}
+.invite-copy{font-size:clamp(14px,1.5vw,20px)}
+.invite-copy span{font-size:clamp(11px,1.12vw,15px)}
+textarea{height:clamp(105px,15vh,160px);min-height:105px}
+.wall{color:#3f2a1c;background-color:#b99564;background-image:radial-gradient(ellipse at 48% 18%,#dec59b6e,transparent 58%),radial-gradient(ellipse at 12% 89%,#8d633d55,transparent 66%);border:0;box-shadow:0 12px 26px #0007,inset 0 0 0 8px #d4b481,inset 0 0 0 9px #8e653a;padding:clamp(20px,2.5vw,36px);isolation:isolate}
+.wall::before{background:var(--grain);background-size:120px;mix-blend-mode:multiply;opacity:.38;z-index:-1}
+.wall-heading{border-bottom:1px solid #79553679;align-items:flex-end}
+.wall-heading h2{color:#39281b;font-size:clamp(20px,2.35vw,32px);font-weight:600}
+.wall-heading h2 span,.count{color:#5d432c}
+.count span{color:#3d2718}
+.notes{grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;align-items:start;gap:21px 13px;overflow:auto;min-height:0;max-height:clamp(220px,52vh,565px);padding:17px 4px 20px;scrollbar-color:#835b35 #c5a36d}
+.note{width:93%;justify-self:center;display:flex;flex-direction:column;min-height:159px;padding:21px 10px 11px;background:none;box-shadow:none;clip-path:none;filter:drop-shadow(3px 4px 3px #55382070);transform:rotate(-1.5deg)}
+.note:nth-child(3n){background:none;transform:rotate(1.7deg)}
+.note:nth-child(5n){transform:rotate(-2.2deg)}
+.note:nth-child(7n){transform:rotate(2.3deg)}
+.note::before{z-index:-1;opacity:1;mix-blend-mode:normal;background-image:var(--grain),linear-gradient(140deg,#f1e4c8,#d9c6a1);background-blend-mode:soft-light,normal;background-size:120px,100%;clip-path:polygon(0 1%,13% .4%,24% 1.7%,40% .5%,55% 0,68% 1.4%,88% .5%,99.8% 1.2%,99.4% 29%,100% 53%,99.2% 73%,100% 99.3%,77% 98.2%,57% 100%,36% 98.9%,12% 99.9%,.5% 98.8%,0 60%)}
+.note:nth-child(3n)::before{background-image:var(--grain),linear-gradient(140deg,#ead8b4,#d6ba8b)}
+.note:nth-child(5n)::before{background-image:var(--grain),linear-gradient(140deg,#e9e1d0,#cbbca7)}
+.note::after{top:7px;left:calc(50% - 3px);width:7px;height:7px;background:radial-gradient(circle at 30% 25%,#f6dab0 0%,#b28b43 46%,#735025 100%);box-shadow:1px 2px 2px #4b312188}
+.note p{font-size:clamp(13px,1.18vw,17px);line-height:1.45;flex:1}
+.note-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;padding-top:5px;margin-top:8px;border-top:1px solid #a87f5366}
+.note time{margin:0;padding:0;border:0;color:#745335;font-size:10px}
+.delete-own{padding:3px 5px;color:#863b29;background:#ad684315;border:1px solid #a66d485c;cursor:pointer;font:10px/1.2 var(--zh);border-radius:0}
+.delete-own:hover,.delete-own:focus-visible{outline:1px solid #8a3c29;color:#67281e;background:#edce9d}
+.delete-own:disabled{opacity:.5;cursor:default}
+.empty{min-height:180px;border:0;color:#65472d;font-size:19px}
+.empty small{color:#795638}
+.wall-footer{border-top:1px solid #79553670;color:#604329;padding-top:10px}
+.wall-footer span{font-size:12px}
+.curator-link{display:inline-block;margin-top:6px;color:#6b3927;font-size:12px;line-height:1.4;text-decoration:underline;text-underline-offset:3px}
+.curator-link:focus-visible{outline:1px solid #6b3927;outline-offset:3px}
+#connectionStatus{font-size:11px;margin-top:3px}
+@media(max-width:1120px){.notes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px) and (orientation:portrait){.layout{grid-template-columns:1fr}.notes{grid-template-columns:repeat(2,minmax(0,1fr));max-height:420px}.note{min-height:145px}.wall{padding:24px}.heading h1{font-size:37px}.subtitle{font-size:19px}}
+
 </style>
 </head>
 <body>
@@ -63,11 +102,11 @@ textarea[aria-invalid=true]{box-shadow:0 2px #9f332b}
   <div class="layout">
     <article class="paper">
       <div class="paper-inner">
-        <header class="heading"><div><h1>宴会回声</h1><p class="subtitle">Voices across time</p></div><div class="seal" aria-hidden="true">以礼<br>会友</div></header>
-        <p class="invite-copy">看过这场西周宴会，你想留下些什么？<span>After the Western Zhou banquet, what thought would you like to leave?</span></p>
+        <header class="heading"><div><h1>四方宴语</h1><p class="subtitle">Banquet Traditions Around the World</p></div><div class="seal" aria-hidden="true">以礼<br>会友</div></header>
+        <p class="invite-copy">在你的文化中，人们如何设宴待客？分享一道食物、一种礼节或一段宴饮传统。<span>How do people feast and welcome guests in your culture? Share a dish, a ritual, or a tradition.</span></p>
         <form id="noteForm" novalidate>
-          <label for="noteInput">一句心意 <small>Your message</small></label>
-          <textarea id="noteInput" maxlength="240" placeholder="在此写下一句话… / Leave a few words…" aria-describedby="hint messageStatus"></textarea>
+          <label for="noteInput">宴饮传统 <small>Your tradition</small></label>
+          <textarea id="noteInput" maxlength="240" placeholder="分享你熟悉的宴饮习俗… / Share a tradition…" aria-describedby="hint messageStatus"></textarea>
           <div class="meta"><span id="hint">匿名公开，请勿填写个人信息 / Public &amp; anonymous. No personal details.</span><span id="counter" aria-label="最多 120 字符 / Up to 120 characters">0 / 120</span></div>
           <p id="messageStatus" class="feedback" aria-live="polite"></p>
           <button type="submit" class="action">贴上留言<span>Post your note</span></button>
@@ -75,14 +114,14 @@ textarea[aria-invalid=true]{box-shadow:0 2px #9f332b}
       </div>
     </article>
     <section class="wall" aria-labelledby="wallTitle">
-      <header class="wall-heading"><h2 id="wallTitle">留言墙<span>Guestbook</span></h2><p class="count"><span id="noteCount">0</span> 条 / notes</p></header>
+      <header class="wall-heading"><h2 id="wallTitle">四方宴饮分享<span>Traditions shared by visitors</span></h2><p class="count"><span id="noteCount">0</span> 条 / notes</p></header>
       <div id="notes" class="notes" aria-live="polite"></div>
-      <p class="wall-footer">留言将匿名公开给其他访客，请勿填写姓名或联系方式。最近六条展示于展厅留言墙。<span>Your note will be public and anonymous. Do not include names or contact details. The six latest appear on the gallery wall.</span><span id="connectionStatus" role="status">正在连接留言墙 / Connecting…</span></p>
+      <p class="wall-footer">留言将匿名公开给其他访客，请勿填写姓名或联系方式。最近16条展示于展厅留言墙。<span>Your note will be public and anonymous. Do not include names or contact details. The latest 16 appear on the gallery wall.</span><span>新留言可在本浏览器撤回 / Withdraw your own new notes on this browser.</span><span id="connectionStatus" role="status">正在连接留言墙 / Connecting…</span><a class="curator-link" href="https://western-zhou-banquet-guestbook.monicazuo16.chatgpt.site/admin" target="_blank" rel="noopener noreferrer">策展管理 / Curator tools</a></p>
     </section>
   </div>
 </main>
 <script type="module">
-import {fetchNotes,postNote,readCache,normalize,MAX_LENGTH} from '../js/guestbook-data.js?v=1';
+import {fetchNotes,postNote,readCache,normalize,MAX_LENGTH,canDeleteOwn,deleteOwnNote} from '../js/guestbook-data.js?v=2';
 (() => {
   'use strict';
   const LIMIT=MAX_LENGTH;
@@ -91,8 +130,27 @@ import {fetchNotes,postNote,readCache,normalize,MAX_LENGTH} from '../js/guestboo
   function feedback(text,ok=false){status.textContent=text;status.classList.toggle('ok',ok)}
   function render() {
     const visible=[...notes].reverse(); count.textContent=String(visible.length);list.replaceChildren();
-    if(!visible.length){const empty=document.createElement('div');empty.className='empty';const title=document.createElement('p');title.textContent='席间空白，静候来客';const en=document.createElement('small');en.textContent='No notes yet. Be the first to share a thought.';empty.append(title,en);list.append(empty);return}
-    for(const n of visible){ const card=document.createElement('article');card.className='note';const text=document.createElement('p');text.textContent=n.text;const time=document.createElement('time');const when=new Date(n.createdAt);time.textContent=Number.isNaN(when.getTime())?'':when.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,'.');if(!Number.isNaN(when.getTime()))time.dateTime=when.toISOString();card.append(text,time);list.append(card)}
+    if(!visible.length){const empty=document.createElement('div');empty.className='empty';const title=document.createElement('p');title.textContent='静候四方宾客的分享';const en=document.createElement('small');en.textContent='No traditions shared yet. Be the first!';empty.append(title,en);list.append(empty);return}
+    for(const n of visible){
+      const card=document.createElement('article');card.className='note';const text=document.createElement('p');text.textContent=n.text;
+      const meta=document.createElement('div');meta.className='note-meta';
+      const time=document.createElement('time');const when=new Date(n.createdAt);time.textContent=Number.isNaN(when.getTime())?'':when.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,'.');if(!Number.isNaN(when.getTime()))time.dateTime=when.toISOString();meta.append(time);
+      if(canDeleteOwn(n.id)){
+        const button=document.createElement('button');button.type='button';button.className='delete-own';button.textContent='撤回 / Remove';button.setAttribute('aria-label','撤回我的留言 / Withdraw my note');
+        button.addEventListener('click',async()=>{
+          if(busy||!confirm('撤回这条公开留言？其他访客将不再看到。\nWithdraw this public note? It will disappear for other visitors.'))return;
+          busy=true;button.disabled=true;
+          try{
+            await deleteOwnNote(n.id);revision++;notes=notes.filter(x=>x.id!==n.id);render();feedback('已撤回留言 / Your note has been withdrawn.',true);
+            if(parent!==window)parent.postMessage({type:'zhou:guestbook-updated',deletedId:n.id},location.origin);
+            sync();
+          }catch{feedback('未能撤回留言，请稍后重试。 / Could not withdraw your note. Try again.');button.disabled=false}
+          finally{busy=false}
+        });
+        meta.append(button);
+      }
+      card.append(text,meta);list.append(card);
+    }
   }
   function updateCount(){
     let chars=Array.from(input.value);if(chars.length>LIMIT){input.value=chars.slice(0,LIMIT).join('');chars=Array.from(input.value)}

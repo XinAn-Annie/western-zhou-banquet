@@ -1,131 +1,137 @@
-// Cinema guestbook: a physical wall-mounted public canvas board.
-import { fetchNotes, readCache, normalize, isNote } from './guestbook-data.js?v=1';
-const WIDTH = 1340, HEIGHT = 1480;
-const BOARD = {x: 7.50, y: 6.30, z: -44.50, width: 6.70, height: 7.40};
+// Cinema exchange board: real public notes on a natural cork and wood display.
+import { fetchNotes, readCache, normalize, isNote } from './guestbook-data.js?v=2';
+const WIDTH=1340, HEIGHT=1480;
+const BOARD={x:7.50,y:6.30,z:-44.50,width:6.70,height:7.40};
+function hash(text){let n=2166136261;for(const c of String(text))n=Math.imul(n^c.codePointAt(0),16777619);return n>>>0}
+function rand(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function paperPath(c,w,h,r){
+ c.beginPath();c.moveTo(0,0);
+ for(let x=10;x<w-5;x+=12)c.lineTo(x,r()*5-2);
+ c.lineTo(w,0);for(let y=10;y<h-5;y+=12)c.lineTo(w+r()*5-2,y);
+ c.lineTo(w,h);for(let x=w-10;x>5;x-=12)c.lineTo(x,h+r()*5-2);
+ c.lineTo(0,h);for(let y=h-10;y>5;y-=12)c.lineTo(r()*5-2,y);c.closePath();
+}
+function fineGrain(c,w,h,seed,strength=.11){
+ const r=rand(seed);
+ for(let i=0;i<Math.floor(w*h/27);i++){
+  c.fillStyle=r()<.5?'rgba(75,41,20,'+strength+')':'rgba(255,244,218,'+strength+')';
+  c.fillRect(Math.floor(r()*w),Math.floor(r()*h),1+r()*2,1+r());
+ }
+}
+function cork(c,w,h){
+ const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'#cfac76');g.addColorStop(.55,'#b78d56');g.addColorStop(1,'#9b7144');c.fillStyle=g;c.fillRect(0,0,w,h);
+ const r=rand(431);
+ const colors=['#83542d58','#895c3069','#996b3d82','#d9b786bb','#f0c99165','#6f462b4b','#b0804d99','#e4bc8170'];
+ for(let i=0;i<65000;i++){
+  const x=r()*w,y=r()*h,rx=.6+r()*3.8,ry=.6+r()*2.9;
+  c.fillStyle=colors[Math.floor(r()*colors.length)];c.beginPath();c.ellipse(x,y,rx,ry,r()*Math.PI,0,Math.PI*2);c.fill();
+ }
+ fineGrain(c,w,h,2012,.10);
+}
+function screw(c,x,y){
+ const g=c.createRadialGradient(x-2,y-2,1,x,y,8);g.addColorStop(0,'#f0d7a4');g.addColorStop(.45,'#a98752');g.addColorStop(1,'#51412a');
+ c.fillStyle=g;c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill();c.strokeStyle='#4b3b25aa';c.lineWidth=1.5;c.beginPath();c.moveTo(x-3.5,y+1.6);c.lineTo(x+3.5,y-1.6);c.stroke();
+}
+function woodRail(c,x,y,w,h,seed=10){
+ const g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#e1c89d');g.addColorStop(.15,'#d7b986');g.addColorStop(.8,'#be9562');g.addColorStop(1,'#9f7349');
+ c.save();c.shadowColor='#392a1b66';c.shadowBlur=6;c.shadowOffsetY=4;c.fillStyle=g;c.fillRect(x,y,w,h);c.shadowColor='transparent';
+ const r=rand(seed);
+ c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ for(let i=0;i<Math.floor(h*1.6);i++){
+  const yy=y+r()*h,amp=.5+r()*1.7,freq=.003+r()*.013,phase=r()*5;
+  c.strokeStyle=r()<.55?'rgba(120,72,37,'+(r()*.15+.035)+')':'rgba(255,237,192,'+(r()*.18+.04)+')';
+  c.lineWidth=.5+r()*.8;c.beginPath();
+  for(let dx=0;dx<=w;dx+=12){const sy=yy+Math.sin(dx*freq+phase)*amp;if(dx===0)c.moveTo(x+dx,sy);else c.lineTo(x+dx,sy)}c.stroke();
+ }
+ c.restore();c.strokeStyle='#74502c66';c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1);c.restore();
+}
+function splitText(c,text,maxWidth,lines){
+ const units=String(text).trim().replace(/\s+/g,' ').match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*\s*|[^A-Za-z0-9]/gu)||[];
+ const out=[];let current='';
+ const push=(word)=>{if(current.trim())out.push(current.trim());current=word.trimStart()};
+ for(const unit of units){
+  if(c.measureText(current+unit).width<=maxWidth){current+=unit;continue}
+  if(c.measureText(unit.trim()).width<=maxWidth){push(unit);if(out.length>=lines)break}
+  else{
+   for(const ch of Array.from(unit)){
+    if(current&&c.measureText(current+ch).width>maxWidth){push(ch);if(out.length>=lines)break}else current+=ch;
+   }
+   if(out.length>=lines)break;
+  }
+ }
+ if(out.length<lines&&current.trim())out.push(current.trim());
+ const joined=out.join('').replace(/\s/g,'');const src=String(text).replace(/\s/g,'');
+ if(out.length&&joined.length<src.length){let s=out[out.length-1];while(s&&c.measureText(s+'…').width>maxWidth)s=Array.from(s).slice(0,-1).join('');out[out.length-1]=s+'…'}
+ return out;
+}
+function noteDate(v){const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,'.')}
+function brassHook(c,x,y){
+ c.save();c.lineCap='round';c.lineJoin='round';
+ c.strokeStyle='#6b4c29';c.lineWidth=6;c.beginPath();c.moveTo(x,y-9);c.quadraticCurveTo(x-2,y+5,x+4,y+12);c.stroke();
+ c.strokeStyle='#f0cb88';c.lineWidth=2.3;c.beginPath();c.moveTo(x-1,y-9);c.quadraticCurveTo(x-3,y+3,x+4,y+10);c.stroke();
+ c.restore();
+}
+function note(c,n,cx,y,i){
+ const seed=hash(n.id||n.text),r=rand(seed);
+ const w=185+Math.round(r()*28),h=205+Math.round(r()*22),angle=(r()-.5)*.11;
+ c.save();c.translate(cx,y+3);c.rotate(angle);c.translate(-w/2,0);
+ paperPath(c,w,h,r);c.shadowColor='#432a1b8c';c.shadowBlur=8;c.shadowOffsetX=4;c.shadowOffsetY=6;
+ const colors=[['#eee0c2','#ddc9a6'],['#e8d2ac','#d4b68e'],['#e9dfc6','#cbbd9e'],['#e2cb9a','#c5a873']];
+ const color=colors[i%colors.length];const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,color[0]);g.addColorStop(1,color[1]);c.fillStyle=g;c.fill();c.shadowColor='transparent';
+ c.save();c.clip();fineGrain(c,w,h,seed,.13);c.restore();
+ c.beginPath();c.arc(w/2,10,5.2,0,Math.PI*2);c.fillStyle='#775a3c';c.fill();
+ const len=Array.from(n.text).length, size=len<28?30:len<65?26:23, line=size*1.3;
+ c.fillStyle='#352b22';c.textAlign='left';c.textBaseline='alphabetic';c.font=size+'px "KaiTi","STKaiti","SimSun",Georgia,serif';
+ const maxLines=Math.floor((h-58)/line);splitText(c,n.text,w-25,maxLines).forEach((s,j)=>c.fillText(s,13,39+j*line));
+ c.fillStyle='#87694c';c.font='13px Georgia,serif';c.fillText(noteDate(n.createdAt),13,h-13);
+ c.strokeStyle='#a04632';c.lineWidth=1;c.strokeRect(w-27,h-29,15,15);c.font='9px "SimSun",serif';c.textAlign='center';c.fillStyle='#a04632';c.fillText('宴',w-19.5,h-18);
+ c.restore();brassHook(c,cx,y+2);
+}
+let textureCache=null;
+function boardBase(){
+ if(textureCache)return textureCache;
+ const b=document.createElement('canvas');b.width=WIDTH;b.height=HEIGHT;const c=b.getContext('2d',{alpha:false});
+ cork(c,WIDTH,HEIGHT);
+ // Four modest natural-wood rails; open spaces remain natural cork, not digital slots.
+ const edge=17;c.strokeStyle='#be9a6b';c.lineWidth=edge;c.strokeRect(edge/2,edge/2,WIDTH-edge,HEIGHT-edge);
+ woodRail(c,16,16,WIDTH-32,26,91);woodRail(c,16,HEIGHT-42,WIDTH-32,26,92);
+ // Pale paper sign, mounted on timber, with readable ink and a small cinnabar seal.
+ woodRail(c,49,60,WIDTH-98,226,71);
+ c.fillStyle='#e7d4b2';c.fillRect(66,72,WIDTH-132,202);
+ fineGrain(c,WIDTH,HEIGHT,781,.065);
+ screw(c,78,83);screw(c,WIDTH-78,83);screw(c,78,263);screw(c,WIDTH-78,263);
+ c.fillStyle='#352b22';c.textAlign='center';c.textBaseline='alphabetic';
+ c.font='700 79px "Songti SC","STSong","SimSun",serif';c.fillText('四方宴语',WIDTH/2,161);
+ c.fillStyle='#624b36';c.font='31px Georgia,"Times New Roman",serif';c.fillText('Banquet Traditions Around the World',WIDTH/2,210);
+ c.fillStyle='#963d2a';c.lineWidth=3;c.strokeStyle='#963d2a';c.strokeRect(WIDTH-176,119,51,51);c.font='21px "KaiTi","SimSun",serif';c.fillText('宴',WIDTH-150,151);
+ c.fillStyle='#5e432d';c.font='27px "Songti SC","SimSun",serif';c.fillText('分享你文化中的宴饮传统',WIDTH/2,251);
+ c.fillStyle='#493523';c.font='23px Georgia,serif';c.fillText('Share a feast tradition from your culture.',WIDTH/2,327);
+ const rails=[373,621,869,1117];
+ rails.forEach((y,i)=>{woodRail(c,40,y,WIDTH-80,38,800+i);screw(c,61,y+18);screw(c,WIDTH-61,y+18)});
+ return textureCache=b;
+}
+function drawBoard(canvas,notes,status='loading'){
+ const c=canvas.getContext('2d',{alpha:false});c.drawImage(boardBase(),0,0);
+ const recent=notes.slice(-16).reverse(), rails=[373,621,869,1117];
+ for(let i=0;i<recent.length;i++){
+  const n=recent[i],r=rand(hash(n.id)),row=Math.floor(i/4),col=i%4;
+  const cx=207+col*308+(r()-.5)*38,y=rails[row]+26;
+  note(c,n,cx,y,i);
+ }
+ if(!recent.length){
+  c.fillStyle='#6b4e34';c.textAlign='center';c.font='29px "Songti SC","SimSun",serif';c.fillText('静候四方宾客的分享',WIDTH/2,720);c.font='23px Georgia,serif';c.fillText('Awaiting traditions from our guests.',WIDTH/2,757);
+ }
+ c.fillStyle='#513b29';c.textAlign='center';c.font='23px "Songti SC","SimSun",serif';c.fillText('点击互动点，分享宴饮习俗',WIDTH/2,1401);
+ c.font='18px Georgia,serif';c.fillText(status==='offline'?'暂时离线 · Offline, showing last fetched notes':status==='loading'?'连接留言墙中 · Connecting to guestbook':'最新 16 条 · Latest 16 public traditions',WIDTH/2,1428);
+}
 
-function hash(text) {
-  let n=2166136261;
-  for (const c of String(text)) { n = Math.imul(n ^ c.codePointAt(0),16777619) }
-  return n >>> 0;
-}
-function rand(seed) {
-  return () => { seed = (Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296 }
-}
-function paperPath(c,w,h,r) {
-  c.beginPath();c.moveTo(0,0);
-  for(let x=14;x<w-8;x+=17)c.lineTo(x,r()*7-3);
-  c.lineTo(w,0);
-  for(let y=16;y<h-8;y+=17)c.lineTo(w+r()*6-3,y);
-  c.lineTo(w,h);
-  for(let x=w-15;x>8;x-=17)c.lineTo(x,h+r()*7-3);
-  c.lineTo(0,h);
-  for(let y=h-14;y>7;y-=16)c.lineTo(r()*6-3,y);
-  c.closePath();
-}
-function fineGrain(c,w,h,seed,strength=.09) {
-  const r=rand(seed);
-  c.save();
-  for(let i=0;i<Math.floor(w*h/27);i++){
-    c.fillStyle=r()<.5?'rgba(78,39,12,'+strength+')':'rgba(255,244,218,'+strength+')';
-    c.fillRect(Math.floor(r()*w),Math.floor(r()*h),1+r()*2,1+r());
-  }
-  c.restore();
-}
-function bronzePattern(c,x,y,width,step=34) {
-  c.save();c.translate(x,y);
-  c.lineWidth=2;c.strokeStyle='#c2a16a';
-  c.globalAlpha=.72;
-  for(let a=0;a<width-step;a+=step){
-    c.beginPath();c.moveTo(a,0);c.lineTo(a+step-2,0);c.lineTo(a+step-2,20);c.lineTo(a+6,20);c.lineTo(a+6,6);c.lineTo(a+step-9,6);c.lineTo(a+step-9,14);c.lineTo(a+12,14);c.stroke();
-  }
-  c.restore();
-}
-function splitText(c,text,maxWidth,lines=4) {
-  // Break at characters, respecting spaces where available; never inject markup.
-  const chars=Array.from(text.trim().replace(/\s+/g,' '));
-  const result=[]; let current='';
-  for(let i=0;i<chars.length;i++){
-    const s=chars[i];
-    if(c.measureText(current+s).width>maxWidth && current){
-      if(result.length>=lines-1){
-        let t=current.trimEnd();
-        while(t&&c.measureText(t+'…').width>maxWidth)t=Array.from(t).slice(0,-1).join('');
-        result.push(t+'…');return result;
-      }
-      result.push(current.trim());current=s.trimStart();
-    }else current+=s;
-  }
-  if(current.trim())result.push(current.trim());
-  return result;
-}
-function noteDate(v) {
-  const d=new Date(v);return Number.isNaN(d.getTime())?'':d.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,'.');
-}
-function note(c,n,x,y,w,h,i){
-  const seed=hash(n.id||n.text),r=rand(seed);
-  c.save();c.translate(x+w/2,y+h/2);c.rotate((r()-.5)*.045);c.translate(-w/2,-h/2);
-  paperPath(c,w,h,r);
-  c.shadowColor='#08050499';c.shadowBlur=15;c.shadowOffsetX=4;c.shadowOffsetY=9;
-  const g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,['#f2dfb6','#efdab4','#e8d0a2'][i%3]);g.addColorStop(1,'#d7b889');
-  c.fillStyle=g;c.fill();c.shadowColor='transparent';
-  c.save();c.clip();fineGrain(c,w,h,seed,.11);c.restore();
-  // Small bronze pin at top; no faux signatures or invented visitor content.
-  c.beginPath();c.arc(w/2,13,7,0,Math.PI*2);c.fillStyle='#72503a';c.fill();
-  c.beginPath();c.arc(w/2-2,11,2.4,0,Math.PI*2);c.fillStyle='#d5bc8d';c.fill();
-  c.strokeStyle='#b88d5d80';c.lineWidth=1;
-  for(let k=0;k<4;k++){c.beginPath();c.moveTo(30,99+k*49);c.lineTo(w-30,99+k*49);c.stroke()}
-  c.fillStyle='#302016';c.font='38px "KaiTi","STKaiti","SimSun",Georgia,serif';c.textAlign='left';c.textBaseline='alphabetic';
-  const lines=splitText(c,n.text,w-65,4);
-  lines.forEach((s,j)=>c.fillText(s,31,86+j*49));
-  c.strokeStyle='#963729';c.lineWidth=2;c.strokeRect(w-69,h-55,36,33);
-  c.fillStyle='#963729';c.font='15px "SimSun",serif';c.textAlign='center';c.fillText('留',w-51,h-34);
-  c.fillStyle='#866348';c.font='18px Georgia,serif';c.textAlign='left';c.fillText(noteDate(n.createdAt),31,h-29);
-  c.restore();
-}
-function drawBoard(canvas,notes,status='loading') {
-  const c=canvas.getContext('2d',{alpha:false});
-  const bg=c.createLinearGradient(0,0,WIDTH,HEIGHT);bg.addColorStop(0,'#70442c');bg.addColorStop(.35,'#38241b');bg.addColorStop(1,'#231812');
-  c.fillStyle=bg;c.fillRect(0,0,WIDTH,HEIGHT);
-  fineGrain(c,WIDTH,HEIGHT,1998,.15);
-  // Raised lacquer frame with an inset brass key border.
-  c.strokeStyle='#a57543';c.lineWidth=9;c.strokeRect(18,18,WIDTH-36,HEIGHT-36);
-  c.strokeStyle='#dfb97c';c.lineWidth=2;c.strokeRect(30,30,WIDTH-60,HEIGHT-60);
-  c.fillStyle='#51251e';c.fillRect(43,43,WIDTH-86,HEIGHT-86);
-  const panel=c.createLinearGradient(43,43,WIDTH-43,HEIGHT-43);panel.addColorStop(0,'#73382b');panel.addColorStop(.7,'#4e211b');panel.addColorStop(1,'#351c18');c.fillStyle=panel;c.fillRect(49,49,WIDTH-98,HEIGHT-98);
-  c.save();c.beginPath();c.rect(49,49,WIDTH-98,HEIGHT-98);c.clip();fineGrain(c,WIDTH,HEIGHT,2026,.07);c.restore();
-  bronzePattern(c,79,66,1182);
-  bronzePattern(c,79,HEIGHT-88,1182);
-  c.fillStyle='#ead4aa';c.textAlign='center';c.textBaseline='alphabetic';
-  c.font='700 91px "Songti SC","STSong","SimSun",serif';c.fillText('宴会回声',WIDTH/2,211);
-  c.fillStyle='#d9b786';c.font='39px Georgia,"Times New Roman",serif';c.fillText('Voices across time',WIDTH/2,274);
-  c.fillStyle='#f0d7b2';c.font='27px "Songti SC","SimSun",serif';c.fillText('留下一句心意，与古今宾客相遇',WIDTH/2,333);
-  c.fillStyle='#d2af80';c.font='23px Georgia,serif';c.fillText('Leave a thought from your visit.',WIDTH/2,369);
-  c.strokeStyle='#b0885180';c.lineWidth=1.5;c.beginPath();c.moveTo(108,396);c.lineTo(WIDTH-108,396);c.stroke();
-  const recent=notes.slice(-6).reverse();
-  const w=540,h=269,startX=112,startY=423,dx=578,dy=299;
-  for(let i=0;i<6;i++) {
-    const x=startX+(i%2)*dx, y=startY+Math.floor(i/2)*dy;
-    if(recent[i]) note(c,recent[i],x,y,w,h,i);
-    else {
-      c.save();c.strokeStyle='#d7b58668';c.fillStyle='#e2c29c10';c.lineWidth=2;
-      c.setLineDash([6,7]);c.fillRect(x+12,y+12,w-24,h-24);c.strokeRect(x+12,y+12,w-24,h-24);
-      c.setLineDash([]);c.fillStyle='#d9b78666';c.font='26px "Songti SC","SimSun",serif';c.textAlign='center';
-      c.fillText(i===0&&recent.length===0?'虚位以待':'',x+w/2,y+h/2-7);
-      if(i===0&&recent.length===0){c.font='22px Georgia,serif';c.fillText('Your note belongs here',x+w/2,y+h/2+27)}
-      c.restore();
-    }
-  }
-  c.fillStyle='#e0c39b';c.font='25px "Songti SC","SimSun",serif';c.textAlign='center';c.fillText('点击红色互动点，书写留言',WIDTH/2,1358);
-  c.fillStyle='#c6a579';c.font='19px Georgia,serif';c.fillText('Select the red hotspot to leave or read a message.',WIDTH/2,1385);
-  c.fillStyle='#c6a579';c.font='16px Georgia,serif';c.fillText(status==='offline'?'暂时离线，展示已获取留言 · Offline, showing last fetched notes':status==='loading'?'连接留言墙中 · Connecting to guestbook':'最近六条公开留言 · Latest six public notes',WIDTH/2,1413);
-}
 export function installGuestbookBoard(scene,THREE,camera) {
   if(scene.getObjectByName('museum-guestbook-board'))return;
   const group=new THREE.Group();
   group.name='museum-guestbook-board';
   group.position.set(BOARD.x,BOARD.y,BOARD.z);
   group.rotation.y=-Math.PI/2;
-  const rear = new THREE.Mesh(new THREE.BoxGeometry(BOARD.width,BOARD.height,.12),new THREE.MeshBasicMaterial({color:0x492c1b,toneMapped:false}));
+  const rear = new THREE.Mesh(new THREE.BoxGeometry(BOARD.width,BOARD.height,.12),new THREE.MeshBasicMaterial({color:0x987044,toneMapped:false}));
   group.add(rear);
   const canvas=document.createElement('canvas');canvas.width=WIDTH;canvas.height=HEIGHT;
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=8;
@@ -153,6 +159,7 @@ export function installGuestbookBoard(scene,THREE,camera) {
     if(e.origin!==location.origin||e.data?.type!=='zhou:guestbook-updated')return;
     // The popup sends only a note already confirmed by its successful POST.
     if(isNote(e.data.note)){revision++;notes=normalize([...notes,e.data.note]);status='online';refresh()}
+    if(typeof e.data.deletedId==='string'){revision++;notes=notes.filter(n=>n.id!==e.data.deletedId);status='online';refresh()}
     sync(true)
   });
   if(document.fonts?.ready)document.fonts.ready.then(()=>{digest='';refresh()});
