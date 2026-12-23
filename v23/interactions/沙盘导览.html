@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一席有序 · 西周宴礼沙盘 | Finding One’s Place</title>
+<link rel="stylesheet" href="sandtable/sandtable.css?v=2">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js?v=21"}}</script>
+</head>
+<body>
+<main class="atlas" aria-label="西周宴礼沙盘互动观察 / Interactive Western Zhou banquet diorama">
+  <header class="atlas-header">
+    <div class="header-copy"><div class="chapter"><span>第三篇章 · 钟鼎嘉宴</span><span>THE ROYAL FEAST</span></div><h1>一席有序</h1><p>Finding One’s Place</p></div>
+    <div class="header-meta"><span class="seal" aria-hidden="true">观<br>席</span><div>宴礼沙盘<span>THE BANQUET DIORAMA</span></div></div>
+  </header>
+  <div class="atlas-body">
+    <section class="study" aria-label="沙盘三维互动 / Rotate the diorama">
+      <div class="viewer">
+        <div class="viewer-corners" aria-hidden="true"></div>
+        <div class="viewer-label"><span>四面观席</span><small>FOUR PERSPECTIVES</small></div>
+        <div class="angle-badge"><span id="angle">000°</span><small>360°</small></div>
+        <canvas id="scene" tabindex="0" aria-label="拖动旋转三维沙盘；左右方向键切换，滚轮缩放 / Drag to rotate; arrow keys turn; scroll to zoom"></canvas>
+        <div class="loading" id="loading" role="status"><span>正在展开宴席</span><small>Unveiling the banquet diorama…</small></div>
+        <div class="error" id="error" hidden role="alert">模型暂未载入<br><small>Unable to load the 3D diorama.</small><button id="retry">重试 / Retry</button></div>
+        <div class="viewer-footer"><span>拖动转动 · 滚轮缩放</span><span>Drag to rotate · Scroll to zoom</span></div>
+        <button id="reset" type="button" class="reset">复位<br><small>Reset view</small></button>
+      </div>
+      <nav class="orientation" aria-label="选择沙盘朝向 / Select a perspective">
+        <button type="button" data-side="0" aria-pressed="true"><i>壹</i><span>君席<small>Ruler’s Mat</small></span></button>
+        <button type="button" data-side="1" aria-pressed="false"><i>贰</i><span>宾席<small>Guest’s Seat</small></span></button>
+        <button type="button" data-side="2" aria-pressed="false"><i>叁</i><span>卿席<small>Ministers’ Seats</small></span></button>
+        <button type="button" data-side="3" aria-pressed="false"><i>肆</i><span>诸侯席<small>Feudal Lords’ Seats</small></span></button>
+      </nav>
+    </section>
+    <article class="placard" id="placard" aria-live="polite">
+      <div class="placard-kicker"><span>席位 · EXHIBIT LABEL</span><span class="card-no" id="cardNo">01 / 04</span></div>
+      <div class="placard-title"><h2 id="seatZh">君席</h2><p id="seatEn">Ruler’s Mat</p></div>
+      <div class="bodycopy">
+        <p id="textZh">阼阶（东阶）之上，西向，三层席。堂上为核心礼仪空间，国君之席为主位。</p>
+        <p id="textEn">On the eastern steps of the main hall, facing west, with three layers of mats. The ruler occupies the principal position in the ceremonial hall.</p>
+      </div>
+      <button class="source-preview" id="sourceOpen" type="button" aria-label="查看此面完整原始展签 / View the full original exhibition label">
+        <img id="panelArt" src="sandtable/panel-front.png" alt="君席原展签 / Original exhibition label">
+        <span class="preview-caption"><span>原展签 · 展厅原图</span><span>查看原图 ↗ &nbsp; View original</span></span>
+      </button>
+      <div class="placard-foot"><span>由席辨礼，观其有序。</span><span>Explore the banquet through its seating order.</span></div>
+    </article>
+  </div>
+</main>
+<dialog id="sourceDialog" aria-label="原始展签 / Original exhibition label">
+  <div class="dialog-frame"><button class="dialog-close" id="sourceClose" type="button">关闭原图 × <small>Close original</small></button><img id="sourceImage" alt="完整原始展签 / Full original exhibition label"></div>
+</dialog>
+<script type="module" src="sandtable/sandtable.js?v=2"></script>
+</body>
+</html>

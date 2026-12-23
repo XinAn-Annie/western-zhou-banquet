@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宴会回声 · 留言交流 | Voices across time</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#32221b;--red:#953b2b;--paper:#ead0a5;--en:Georgia,"Times New Roman",serif;--zh:"Songti SC","STSong","SimSun",serif;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.64' numOctaves='4' stitchTiles='stitch' seed='8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.85'/%3E%3C/svg%3E")}
+html,body{width:100%;height:100%;margin:0;background:transparent;color:#eed8b4;font-family:var(--zh);overflow:hidden}
+button,textarea{font:inherit}
+.stage{height:100%;width:min(100%,1400px);margin:auto;padding:clamp(20px,4vh,46px) clamp(20px,4vw,70px) clamp(12px,4vh,40px);display:flex;flex-direction:column;justify-content:center}
+.brand{font-size:clamp(16px,1.5vw,24px);letter-spacing:.13em;margin:0 0 15px;border-left:3px solid #a34a34;padding-left:13px;text-shadow:0 2px 6px #000b}
+.brand span{display:block;color:#d9b383;font:clamp(10px,1.1vw,15px)/1.4 var(--en);letter-spacing:.04em}
+.layout{display:grid;grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr);min-height:0;gap:clamp(23px,3vw,48px);align-items:stretch}
+.paper{position:relative;min-height:0;isolation:isolate;color:var(--ink);background:radial-gradient(ellipse at 38% 30%,#f4e3c2,#e4cba3 68%,#c6a177);box-shadow:0 15px 32px #0009;clip-path:polygon(0 .8%,12% .3%,21% .95%,29% .3%,39% .9%,49% 0,58% .7%,69% 0,78% .75%,88% .4%,99.8% .7%,99.5% 16%,100% 27%,99.7% 42%,100% 58%,99.5% 71%,99.9% 85%,99.6% 99.1%,88% 100%,76% 99.5%,66% 100%,54% 99.2%,43% 99.7%,33% 99%,21% 99.7%,10% 99.2%,0 99.8%)}
+.paper::before,.note::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.2;pointer-events:none}
+.paper-inner{position:relative;display:flex;flex-direction:column;gap:clamp(10px,1.6vh,21px);height:100%;padding:clamp(18px,3.8vw,48px)}
+.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(31px,4.7vw,68px);font-weight:750;line-height:1.04;letter-spacing:.07em;color:#3b261b}
+.subtitle{display:block;font:clamp(17px,2.05vw,27px)/1.35 var(--en);color:#785036;margin-top:8px;letter-spacing:.005em}
+.seal{width:clamp(42px,4.6vw,67px);height:clamp(42px,4.6vw,67px);flex-shrink:0;display:grid;place-content:center;color:#a23a2a;border:3px double #a23a2a;font:clamp(16px,1.8vw,24px)/1.02 "KaiTi",serif;transform:rotate(-5deg);text-align:center;letter-spacing:.05em}
+.invite-copy{font-size:clamp(15px,1.7vw,23px);line-height:1.55;border-top:1px solid #a9875c99;padding-top:clamp(10px,1.5vh,19px);color:#5e432d}
+.invite-copy span{display:block;margin-top:5px;font:clamp(12px,1.25vw,17px)/1.4 var(--en);color:#78583c}
+form{display:flex;flex-direction:column;gap:8px;flex:1}
+label{font-size:clamp(14px,1.6vw,21px);color:#76442d}
+label small{font:clamp(12px,1.1vw,15px)/1.4 var(--en);margin-left:7px}
+textarea{width:100%;min-height:125px;max-height:210px;height:20vh;resize:vertical;padding:11px 8px;border:0;border-top:1px solid #b98f5c80;border-bottom:1px solid #8e644199;outline:none;border-radius:0;background:repeating-linear-gradient(transparent,transparent 31px,#bd956d5e 31px,#bd956d5e 32px);font-family:"KaiTi","STKaiti","SimSun",serif;font-size:clamp(18px,2vw,28px);line-height:32px;color:#332016}
+textarea::placeholder{font-size:.77em;color:#8f7057}
+textarea:focus{box-shadow:0 2px #a14431}
+textarea[aria-invalid=true]{box-shadow:0 2px #9f332b}
+.meta{display:flex;justify-content:space-between;gap:8px;align-items:center;font:clamp(10px,1vw,14px)/1.4 var(--en);color:#8e6546}
+.meta span:first-child{font-family:var(--zh)}
+.feedback{min-height:1.2em;line-height:1.4;font-size:clamp(12px,1.2vw,16px);color:#8b3529}
+.feedback.ok{color:#5d5a31}
+.action{align-self:flex-start;border:3px double #cda474;box-shadow:inset 0 0 0 3px #a95f3c,0 3px 4px #6d3e2e4d;background:#853c2c;color:#f8e6c6;padding:9px 22px;min-width:170px;font-size:clamp(18px,2vw,26px);font-weight:700;letter-spacing:.15em;cursor:pointer}
+.action span{display:block;font:clamp(12px,1.1vw,15px)/1.4 var(--en);letter-spacing:.015em}
+.action:focus-visible,.action:hover{outline:2px solid #9a442c;outline-offset:3px;background:#a94a34}
+.wall{position:relative;border:1px solid #b3835269;background:#39251ddb;box-shadow:0 14px 31px #0007;min-height:0;display:flex;flex-direction:column;padding:clamp(14px,2vw,29px);isolation:isolate}
+.wall::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:screen;opacity:.06;pointer-events:none}
+.wall-heading{position:relative;border-bottom:1px solid #a37a4d75;padding-bottom:13px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.wall-heading h2{font-weight:500;letter-spacing:.075em;font-size:clamp(20px,2.6vw,34px);line-height:1.15;color:#f1dbb5}
+.wall-heading h2 span{display:block;font:clamp(13px,1.25vw,17px)/1.3 var(--en);letter-spacing:.015em;margin-top:6px;color:#d6b88c}
+.count{font:clamp(12px,1.1vw,15px)/1.3 var(--en);color:#d6b88c;text-align:right;white-space:nowrap}
+.count span{font-size:1.5em;color:#f5dcad;margin-right:3px}
+.notes{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:15px;overflow:auto;min-height:0;max-height:clamp(240px,55vh,625px);padding:16px 3px 15px;scrollbar-color:#ad8050 #3f291e;scrollbar-width:thin}
+.note{position:relative;min-height:120px;padding:20px 16px 12px;color:#39261d;background:linear-gradient(130deg,#f1ddb8,#e0c399);box-shadow:0 4px 8px #0006;isolation:isolate;clip-path:polygon(0 1%,12% .5%,23% 1.4%,42% .5%,55% 0,71% 1%,89% .4%,100% 1%,99% 54%,100% 99%,77% 98%,56% 100%,37% 99%,12% 100%,0 99%)}
+.note:nth-child(3n){background:linear-gradient(130deg,#eacda4,#dcb785)}
+.note::after{content:"";position:absolute;left:50%;top:6px;width:7px;height:7px;border-radius:50%;background:#785237;box-shadow:inset 1px 1px #e4ca94,1px 1px 2px #452b1c88}
+.note p{position:relative;overflow-wrap:anywhere;white-space:pre-wrap;font-family:"KaiTi","STKaiti","SimSun",Georgia,serif;font-size:clamp(16px,1.5vw,21px);line-height:1.55}
+.note time{display:block;position:relative;margin-top:12px;padding-top:5px;border-top:1px solid #ae81576b;font:11px/1.3 var(--en);color:#8c6245}
+.empty{grid-column:1/-1;min-height:225px;margin-top:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;border:1px dashed #ba946d65;color:#d1b48c;font-size:22px;text-align:center;padding:18px}
+.empty small{font:15px/1.5 var(--en);color:#bfa27e}
+.wall-footer{position:relative;margin-top:auto;border-top:1px solid #a37a4d62;padding-top:13px;font-size:clamp(11px,1vw,14px);line-height:1.5;color:#c7a982}
+.wall-footer span{display:block;font:13px/1.4 var(--en)}
+@media(max-width:680px) and (orientation:portrait){html,body{overflow:auto}.stage{height:auto;min-height:100%;padding:18px 14px;justify-content:flex-start}.layout{grid-template-columns:1fr;gap:20px}.paper-inner{padding:24px}.wall{padding:18px}.notes{max-height:360px}.empty{min-height:150px}.heading h1{font-size:36px}.invite-copy{font-size:16px}.seal{width:45px;height:45px}.brand{font-size:17px}}
+@media(max-height:520px) and (orientation:landscape){html,body{overflow:auto}.stage{height:auto;min-height:100%;padding:10px 24px}.paper-inner{padding:17px}.layout{gap:18px}textarea{min-height:85px;height:85px}.notes{max-height:220px}.empty{min-height:130px}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <header class="brand">礼乐相逢<span>A meeting through ritual and music</span></header>
+  <div class="layout">
+    <article class="paper">
+      <div class="paper-inner">
+        <header class="heading"><div><h1>宴会回声</h1><p class="subtitle">Voices across time</p></div><div class="seal" aria-hidden="true">以礼<br>会友</div></header>
+        <p class="invite-copy">看过这场西周宴会，你想留下些什么？<span>After the Western Zhou banquet, what thought would you like to leave?</span></p>
+        <form id="noteForm" novalidate>
+          <label for="noteInput">一句心意 <small>Your message</small></label>
+          <textarea id="noteInput" maxlength="240" placeholder="在此写下一句话… / Leave a few words…" aria-describedby="hint messageStatus"></textarea>
+          <div class="meta"><span id="hint">匿名公开，请勿填写个人信息 / Public &amp; anonymous. No personal details.</span><span id="counter" aria-label="最多 120 字符 / Up to 120 characters">0 / 120</span></div>
+          <p id="messageStatus" class="feedback" aria-live="polite"></p>
+          <button type="submit" class="action">贴上留言<span>Post your note</span></button>
+        </form>
+      </div>
+    </article>
+    <section class="wall" aria-labelledby="wallTitle">
+      <header class="wall-heading"><h2 id="wallTitle">留言墙<span>Guestbook</span></h2><p class="count"><span id="noteCount">0</span> 条 / notes</p></header>
+      <div id="notes" class="notes" aria-live="polite"></div>
+      <p class="wall-footer">留言将匿名公开给其他访客，请勿填写姓名或联系方式。最近六条展示于展厅留言墙。<span>Your note will be public and anonymous. Do not include names or contact details. The six latest appear on the gallery wall.</span><span id="connectionStatus" role="status">正在连接留言墙 / Connecting…</span></p>
+    </section>
+  </div>
+</main>
+<script type="module">
+import {fetchNotes,postNote,readCache,normalize,MAX_LENGTH} from '../js/guestbook-data.js?v=1';
+(() => {
+  'use strict';
+  const LIMIT=MAX_LENGTH;
+  const input=document.getElementById('noteInput'), counter=document.getElementById('counter'), status=document.getElementById('messageStatus'), list=document.getElementById('notes'), count=document.getElementById('noteCount');
+  let notes=readCache(), busy=false, fetching=false, revision=0, statusEl=document.getElementById('connectionStatus');
+  function feedback(text,ok=false){status.textContent=text;status.classList.toggle('ok',ok)}
+  function render() {
+    const visible=[...notes].reverse(); count.textContent=String(visible.length);list.replaceChildren();
+    if(!visible.length){const empty=document.createElement('div');empty.className='empty';const title=document.createElement('p');title.textContent='席间空白，静候来客';const en=document.createElement('small');en.textContent='No notes yet. Be the first to share a thought.';empty.append(title,en);list.append(empty);return}
+    for(const n of visible){ const card=document.createElement('article');card.className='note';const text=document.createElement('p');text.textContent=n.text;const time=document.createElement('time');const when=new Date(n.createdAt);time.textContent=Number.isNaN(when.getTime())?'':when.toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,'.');if(!Number.isNaN(when.getTime()))time.dateTime=when.toISOString();card.append(text,time);list.append(card)}
+  }
+  function updateCount(){
+    let chars=Array.from(input.value);if(chars.length>LIMIT){input.value=chars.slice(0,LIMIT).join('');chars=Array.from(input.value)}
+    counter.textContent=chars.length+' / '+LIMIT;
+  }
+  input.addEventListener('input',()=>{updateCount();input.removeAttribute('aria-invalid');feedback('')});
+  async function sync(){
+    if(fetching)return;fetching=true;const previousRevision=revision;
+    try{const fetched=await fetchNotes();if(previousRevision===revision)notes=fetched;statusEl.textContent='已连接 · 公开留言 / Connected · Public guestbook';render()}
+    catch{statusEl.textContent='连接失败，显示上次获取的留言 / Offline · Last fetched notes only';render()}
+    finally{fetching=false}
+  }
+  document.getElementById('noteForm').addEventListener('submit',async e=>{
+    e.preventDefault();if(busy)return;const text=Array.from(input.value.trim()).slice(0,LIMIT).join('');
+    if(!text){feedback('请先写下留言 / Write a message first.');input.setAttribute('aria-invalid','true');input.focus();return}
+    const button=e.currentTarget.querySelector('button');busy=true;button.disabled=true;feedback('正在贴上留言… / Posting…');
+    try{
+      const note=await postNote(text);revision++;notes=normalize([...notes,note]);input.value='';updateCount();input.removeAttribute('aria-invalid');render();list.scrollTop=0;feedback('已贴上公开留言墙 / Your note is now on the public wall!',true);
+      statusEl.textContent='已连接 · 公开留言 / Connected · Public guestbook';
+      if(parent!==window)parent.postMessage({type:'zhou:guestbook-updated',note},location.origin);
+      sync();
+    }catch{feedback('留言未发送成功，请稍后重试；文字已保留。 / Not posted. Your text is preserved; try again.')}
+    finally{busy=false;button.disabled=false}
+  });
+  window.addEventListener('focus',sync);
+  render();updateCount();sync();setInterval(sync,20000);
+})();
+</script>
+</body></html>

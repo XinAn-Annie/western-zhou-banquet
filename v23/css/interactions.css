@@ -64,3 +64,7 @@
 #museum-status{color:#ead3a9;background:#291b12b3;border:0;border-left:2px solid #c59363;border-radius:0;box-shadow:0 3px 12px #0004;font:12px/1.4 "Songti SC","SimSun",serif;letter-spacing:.05em;padding:8px 13px}
 #museum-status span{color:#d8bc91;font:10px/1.3 Georgia,serif;letter-spacing:.02em}
 @media (max-width:620px){#museum-dialog:not(.exhibit):not(.invitation) .museum-panel{width:96vw;height:88dvh}#museum-dialog.exhibit .museum-panel{width:min(93vw,calc((100dvh - 100px)*.77));height:min(calc(93vw / .77),calc(100dvh - 100px))}.museum-pin .label{padding:5px 9px}.museum-pin .label>small{font-size:9px}}
+
+/* Wide horizontal banquet model / synchronized placard. */
+#museum-dialog.sandtable .museum-panel{width:94vw;max-width:1500px;height:86dvh;max-height:850px;}
+@media(max-width:620px){#museum-dialog.sandtable .museum-panel{width:96vw;height:86dvh;}}
