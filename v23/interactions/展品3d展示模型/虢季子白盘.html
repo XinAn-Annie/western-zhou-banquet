@@ -6,8 +6,9 @@
   <title>虢季子白盘 · 交互观察 | Guoji Zibai Pan</title>
   <link rel="stylesheet" href="object-catalog-v23.css?v=2" />
 <link rel="stylesheet" href="../../css/interaction-paper.css?v=1">
+<link rel="stylesheet" href="object-details-v23.css?v=2">
 </head>
-<body class="interaction-themed theme-object">
+<body class="interaction-themed theme-object has-exhibit-details">
   <div class="stage" id="stage">
     <div class="hud hud-title">
       <div class="catalog-top">观器 <span class="en">OBJECTS OF THE FEAST</span></div>
@@ -16,12 +17,19 @@
       <p class="era">西周青铜盘 · Western Zhou Bronze Pan</p>
       <div class="seal" aria-hidden="true">观<br />器</div>
     </div>
+<div class="details-layout">
+<section class="object-study" aria-label="模型互动 / Model interaction">
     <section class="viewer" id="viewer" aria-label="三维藏品 / 3D object">
       <div class="viewer-label"><span class="num">03</span><span>近观 <span class="en">CLOSE LOOK</span></span></div>
       <canvas id="scene" aria-label="虢季子白盘三维交互展示"></canvas>
       <div class="viewer-index">360° · OBJECT STUDY</div>
-    </section>
+        <div class="loading" id="loading">
+      <div>正在载入展品模型…</div>
+      <div class="en">Loading 3D artefact…</div>
+    </div>
 
+    <div class="error" id="error"></div>
+    </section>
     <footer class="book-footer">
     <div class="hud-tools">
       <button class="tool-btn" id="autoBtn" type="button" aria-pressed="false">自动旋转<span class="en">Auto Rotate</span></button>
@@ -34,12 +42,23 @@
     </div>
 
     </footer>
-    <div class="loading" id="loading">
-      <div>正在载入展品模型…</div>
-      <div class="en">Loading 3D artefact…</div>
-    </div>
-
-    <div class="error" id="error"></div>
+</section>
+<article class="detail-panel" tabindex="0" aria-label="藏品详细介绍 / Detailed object information">
+<div class="detail-kicker"><span>藏品档案 <span class="en">OBJECT RECORD</span></span><span class="en">03 / 04</span></div>
+<dl class="detail-facts">
+<div class="fact"><dt>时代 <span class="en">Period</span></dt><dd>西周晚期<span class="en">Late Western Zhou</span></dd></div>
+<div class="fact"><dt>馆藏 <span class="en">Collection</span></dt><dd>中国国家博物馆<span class="en">National Museum of China</span></dd></div>
+<div class="fact full"><dt>尺寸 <span class="en">Dimensions</span></dt><dd>长137.2 × 宽86.5 × 高39.5厘米<span class="en">L 137.2 × W 86.5 × H 39.5 cm</span></dd></div>
+<div class="fact"><dt>重量 <span class="en">Weight</span></dt><dd>215.3千克<span class="en">215.3 kg</span></dd></div>
+<div class="fact"><dt>铭文著录 <span class="en">Inscription catalogue</span></dt><dd>《殷周金文集成》10173<span class="en">Yin Zhou Jinwen Jicheng 10173</span></dd></div>
+</dl>
+<section class="detail-section"><h2>器形与用途 <span class="en">Form and use</span></h2><p>此器为大型青铜水器，长方形器身配四足、兽首衔环耳和环绕的纹饰。</p><p class="en" lang="en">A monumental bronze water basin with four feet, ring handles held by animal heads and decorative bands.</p></section>
+<section class="detail-section"><h2>铭文与王室宴飨 <span class="en">Inscription and the royal feast</span></h2><p>盘内底铸八行111字，记述虢季子白征战立功后，周王设宴嘉奖，并赐车马与弓矢、斧钺。它是本展重构王室宴飨的主要历史依据，呈现战功、礼遇与铭文记忆的关联。</p><p class="en" lang="en">Its 111-character inscription in eight lines commemorates Guo Ji Zibai’s military achievement and the royal banquet and gifts that followed. It provides the principal historical basis for this exhibition’s reconstruction of the feast.</p></section>
+<div class="detail-source"><span>资料依据 / Sources</span>
+<span><a href="https://www.chnmuseum.cn/zp/zpml/csp/202008/t20200826_247376.shtml" target="_blank" rel="noopener noreferrer">中国国家博物馆藏品档案 / National Museum of China collection ↗</a></span>
+<span><a href="https://www.chnmuseum.cn/portals/0/web/zt/100n/guobao_content-2.html?id=24" target="_blank" rel="noopener noreferrer">馆方尺寸资料 / Dimensions ↗</a></span>
+<span>本展选品定稿：《博物馆的【奇妙展品】》 / Exhibition object catalogue</span></div></article>
+</div>
   </div>
 
   <script src="js/three.min.js"></script>
@@ -105,14 +124,13 @@
 
       function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-      function fitAndShow(gltf) {
-        var model = gltf.scene;
-        var box = new THREE.Box3().setFromObject(model);
-        var size = box.getSize(new THREE.Vector3());
-        var center = box.getCenter(new THREE.Vector3());
+      var modelFit = null, renderDirty = true, lastView = [Infinity, Infinity, Infinity];
+      function applyModelFit() {
+        if (!modelFit) return;
+        var model = modelFit.model, size = modelFit.size, center = modelFit.center;
 
         // 按相机可见区域自适应：宽度取 x/z 较大值，保证旋转到任意角度都不出框
-        var vh = 2 * Math.tan((camera.fov / 2) * Math.PI / 180) * state.dist;
+        var vh = 2 * Math.tan((camera.fov / 2) * Math.PI / 180) * 5.2;
         var vw = vh * camera.aspect;
         var scale = Math.min(
           (vw * 0.78) / Math.max(size.x, size.z, 0.001),
@@ -122,8 +140,15 @@
         scale *= 0.87;
         model.scale.setScalar(scale);
         model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-        root.add(model);
+        renderDirty = true;
+      }
 
+      function fitAndShow(gltf) {
+        var model = gltf.scene;
+        var box = new THREE.Box3().setFromObject(model);
+        modelFit = { model:model, size:box.getSize(new THREE.Vector3()), center:box.getCenter(new THREE.Vector3()) };
+        applyModelFit();
+        root.add(model);
         loading.classList.add('hide');
         setTimeout(function () { loading.style.display = 'none'; }, 600);
       }
@@ -226,8 +251,10 @@
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        applyModelFit();renderDirty=true;
       }
       window.addEventListener('resize', resize);
+      new ResizeObserver(resize).observe(stage);
       resize();
 
       function animate() {
@@ -239,7 +266,9 @@
         root.rotation.set(state.rotX, state.rotY, 0);
         camera.position.z = state.dist;
         camera.lookAt(0, 0.1, 0);
-        renderer.render(scene, camera);
+        if (renderDirty || Math.abs(state.rotX-lastView[0])>.0001 || Math.abs(state.rotY-lastView[1])>.0001 || Math.abs(state.dist-lastView[2])>.0001) {
+          renderer.render(scene,camera);lastView=[state.rotX,state.rotY,state.dist];renderDirty=false;
+        }
       }
       animate();
     })();

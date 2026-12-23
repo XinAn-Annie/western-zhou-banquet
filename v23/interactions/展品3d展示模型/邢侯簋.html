@@ -6,8 +6,9 @@
   <title>邢侯簋 · 交互观察 | Xing Hou Gui</title>
   <link rel="stylesheet" href="object-catalog-v23.css?v=2" />
 <link rel="stylesheet" href="../../css/interaction-paper.css?v=1">
+<link rel="stylesheet" href="object-details-v23.css?v=2">
 </head>
-<body class="interaction-themed theme-object">
+<body class="interaction-themed theme-object has-exhibit-details">
   <div class="stage" id="stage">
     <div class="hud hud-title">
       <div class="catalog-top">观器 <span class="en">OBJECTS OF THE FEAST</span></div>
@@ -16,12 +17,19 @@
       <p class="era">西周青铜簋 · Western Zhou Bronze Gui</p>
       <div class="seal" aria-hidden="true">观<br />器</div>
     </div>
+<div class="details-layout">
+<section class="object-study" aria-label="模型互动 / Model interaction">
     <section class="viewer" id="viewer" aria-label="三维藏品 / 3D object">
       <div class="viewer-label"><span class="num">01</span><span>近观 <span class="en">CLOSE LOOK</span></span></div>
       <canvas id="scene" aria-label="邢侯簋三维交互展示"></canvas>
       <div class="viewer-index">360° · OBJECT STUDY</div>
-    </section>
+        <div class="loading" id="loading">
+      <div>正在载入展品模型…</div>
+      <div class="en">Loading 3D artefact…</div>
+    </div>
 
+    <div class="error" id="error"></div>
+    </section>
     <footer class="book-footer">
     <div class="hud-tools">
       <button class="tool-btn" id="autoBtn" type="button" aria-pressed="false">自动旋转<span class="en">Auto Rotate</span></button>
@@ -34,12 +42,21 @@
     </div>
 
     </footer>
-    <div class="loading" id="loading">
-      <div>正在载入展品模型…</div>
-      <div class="en">Loading 3D artefact…</div>
-    </div>
-
-    <div class="error" id="error"></div>
+</section>
+<article class="detail-panel" tabindex="0" aria-label="藏品详细介绍 / Detailed object information">
+<div class="detail-kicker"><span>藏品档案 <span class="en">OBJECT RECORD</span></span><span class="en">01 / 04</span></div>
+<dl class="detail-facts">
+<div class="fact"><dt>时代 <span class="en">Period</span></dt><dd>西周（约公元前1050—前771年）<span class="en">Western Zhou (c. 1050–771 BCE)</span></dd></div>
+<div class="fact"><dt>馆藏 <span class="en">Collection</span></dt><dd>大英博物馆<span class="en">The British Museum</span></dd></div>
+<div class="fact"><dt>馆藏编号 <span class="en">Museum no.</span></dt><dd>1936,1118.2</dd></div>
+<div class="fact"><dt>铭文著录 <span class="en">Inscription catalogue</span></dt><dd>《殷周金文集成》04241<span class="en">Yin Zhou Jinwen Jicheng 04241</span></dd></div>
+</dl>
+<section class="detail-section"><h2>器形与用途 <span class="en">Form and use</span></h2><p>簋是礼仪中盛放食物的青铜器。这件簋因器内铭文而得名，器腹浑圆、颈部收束，共有四耳。</p><p class="en" lang="en">Gui were bronze vessels for ritual food offerings. Named for its inscription, this vessel has a rounded body, a narrow neck and four handles.</p></section>
+<section class="detail-section"><h2>纹饰与礼仪 <span class="en">Decoration and ritual</span></h2><p>器表四组神兽表现出象鼻、圆形额饰与卷曲纹样。细看器耳与纹饰，可以理解西周青铜礼器如何借造型表达庄重与身份。</p><p class="en" lang="en">Four fantastical creatures combine elephant-like trunks, circular forehead motifs and curled patterns. Its elaborate form illustrates the ceremonial importance of food vessels.</p></section>
+<div class="detail-source"><span>资料依据 / Sources</span>
+<span><a href="https://sketchfab.com/3d-models/xing-hou-gui-f601440ab10d4826b6dd6947b470d782" target="_blank" rel="noopener noreferrer">大英博物馆藏品三维档案 / British Museum 3D collection ↗</a></span>
+<span>本展选品定稿：《博物馆的【奇妙展品】》 / Exhibition object catalogue</span></div></article>
+</div>
   </div>
 
   <script src="js/three.min.js"></script>
@@ -105,14 +122,13 @@
 
       function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-      function fitAndShow(gltf) {
-        var model = gltf.scene;
-        var box = new THREE.Box3().setFromObject(model);
-        var size = box.getSize(new THREE.Vector3());
-        var center = box.getCenter(new THREE.Vector3());
+      var modelFit = null, renderDirty = true, lastView = [Infinity, Infinity, Infinity];
+      function applyModelFit() {
+        if (!modelFit) return;
+        var model = modelFit.model, size = modelFit.size, center = modelFit.center;
 
         // 按相机可见区域自适应：宽度取 x/z 较大值，保证旋转到任意角度都不出框
-        var vh = 2 * Math.tan((camera.fov / 2) * Math.PI / 180) * state.dist;
+        var vh = 2 * Math.tan((camera.fov / 2) * Math.PI / 180) * 5.2;
         var vw = vh * camera.aspect;
         var scale = Math.min(
           (vw * 0.78) / Math.max(size.x, size.z, 0.001),
@@ -122,8 +138,15 @@
         scale *= 1.19;
         model.scale.setScalar(scale);
         model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-        root.add(model);
+        renderDirty = true;
+      }
 
+      function fitAndShow(gltf) {
+        var model = gltf.scene;
+        var box = new THREE.Box3().setFromObject(model);
+        modelFit = { model:model, size:box.getSize(new THREE.Vector3()), center:box.getCenter(new THREE.Vector3()) };
+        applyModelFit();
+        root.add(model);
         loading.classList.add('hide');
         setTimeout(function () { loading.style.display = 'none'; }, 600);
       }
@@ -226,8 +249,10 @@
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        applyModelFit();renderDirty=true;
       }
       window.addEventListener('resize', resize);
+      new ResizeObserver(resize).observe(stage);
       resize();
 
       function animate() {
@@ -239,7 +264,9 @@
         root.rotation.set(state.rotX, state.rotY, 0);
         camera.position.z = state.dist;
         camera.lookAt(0, 0.1, 0);
-        renderer.render(scene, camera);
+        if (renderDirty || Math.abs(state.rotX-lastView[0])>.0001 || Math.abs(state.rotY-lastView[1])>.0001 || Math.abs(state.dist-lastView[2])>.0001) {
+          renderer.render(scene,camera);lastView=[state.rotX,state.rotY,state.dist];renderDirty=false;
+        }
       }
       animate();
     })();

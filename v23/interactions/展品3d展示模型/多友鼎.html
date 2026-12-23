@@ -6,8 +6,9 @@
   <title>多友鼎 · 交互观察 | Duo You Ding</title>
   <link rel="stylesheet" href="object-catalog-v23.css?v=2" />
 <link rel="stylesheet" href="../../css/interaction-paper.css?v=1">
+<link rel="stylesheet" href="object-details-v23.css?v=2">
 </head>
-<body class="interaction-themed theme-object">
+<body class="interaction-themed theme-object has-exhibit-details">
   <div class="stage" id="stage">
     <div class="hud hud-title">
       <div class="catalog-top">观器 <span class="en">OBJECTS OF THE FEAST</span></div>
@@ -16,12 +17,19 @@
       <p class="era">西周青铜礼器 · Western Zhou Bronze Vessel</p>
       <div class="seal" aria-hidden="true">观<br />器</div>
     </div>
+<div class="details-layout">
+<section class="object-study" aria-label="模型互动 / Model interaction">
     <section class="viewer" id="viewer" aria-label="三维藏品 / 3D object">
       <div class="viewer-label"><span class="num">04</span><span>近观 <span class="en">CLOSE LOOK</span></span></div>
       <canvas id="scene" aria-label="多友鼎三维交互展示"></canvas>
       <div class="viewer-index">360° · OBJECT STUDY</div>
-    </section>
+        <div class="loading" id="loading">
+      <div>正在载入展品模型…</div>
+      <div class="en">Loading 3D artefact…</div>
+    </div>
 
+    <div class="error" id="error"></div>
+    </section>
     <footer class="book-footer">
     <div class="hud-tools">
       <button class="tool-btn" id="autoBtn" type="button" aria-pressed="false">自动旋转<span class="en">Auto Rotate</span></button>
@@ -34,12 +42,21 @@
     </div>
 
     </footer>
-    <div class="loading" id="loading">
-      <div>正在载入展品模型…</div>
-      <div class="en">Loading 3D artefact…</div>
-    </div>
-
-    <div class="error" id="error"></div>
+</section>
+<article class="detail-panel" tabindex="0" aria-label="藏品详细介绍 / Detailed object information">
+<div class="detail-kicker"><span>藏品档案 <span class="en">OBJECT RECORD</span></span><span class="en">04 / 04</span></div>
+<dl class="detail-facts">
+<div class="fact"><dt>时代 <span class="en">Period</span></dt><dd>西周晚期<span class="en">Late Western Zhou</span></dd></div>
+<div class="fact"><dt>馆藏 <span class="en">Collection</span></dt><dd>陕西历史博物馆<span class="en">Shaanxi History Museum</span></dd></div>
+<div class="fact"><dt>材质 <span class="en">Material</span></dt><dd>青铜<span class="en">Bronze</span></dd></div>
+<div class="fact"><dt>铭文 <span class="en">Inscription</span></dt><dd>二百七十余字<span class="en">More than 270 characters</span></dd></div>
+</dl>
+<section class="detail-section"><h2>器形与用途 <span class="en">Form and use</span></h2><p>器腹深而近半球形，下承三足，器身上部两道弦纹，装饰简洁。</p><p class="en" lang="en">The vessel has a deep rounded body supported by three feet, with two simple horizontal lines of decoration.</p></section>
+<section class="detail-section"><h2>铭文与纪功 <span class="en">Inscription and commemoration</span></h2><p>内壁二百七十余字铭文记录了周人与猃狁交战、多友因功得到青铜赏赐并铸鼎纪念的经过。铭文为了解西周晚期战事、奖赏及青铜礼器记录功绩的功能提供重要史料。</p><p class="en" lang="en">Its inscription of more than 270 characters chronicles military action against the Xianyun, the bronze awarded to Duo You and the casting of the ding to commemorate his achievement. It is an important record of warfare, reward and commemorative bronzes in late Western Zhou.</p></section>
+<div class="detail-source"><span>资料依据 / Sources</span>
+<span><a href="https://www.sxhm.com/collections/detail/446.html" target="_blank" rel="noopener noreferrer">陕西历史博物馆藏品档案 / Shaanxi History Museum collection ↗</a></span>
+<span>本展选品定稿：《博物馆的【奇妙展品】》 / Exhibition object catalogue</span></div></article>
+</div>
   </div>
 
   <script src="js/three.min.js"></script>
@@ -105,14 +122,13 @@
 
       function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-      function fitAndShow(gltf) {
-        var model = gltf.scene;
-        var box = new THREE.Box3().setFromObject(model);
-        var size = box.getSize(new THREE.Vector3());
-        var center = box.getCenter(new THREE.Vector3());
+      var modelFit = null, renderDirty = true, lastView = [Infinity, Infinity, Infinity];
+      function applyModelFit() {
+        if (!modelFit) return;
+        var model = modelFit.model, size = modelFit.size, center = modelFit.center;
 
         // 按相机可见区域自适应：宽度取 x/z 较大值，保证旋转到任意角度都不出框
-        var vh = 2 * Math.tan((camera.fov / 2) * Math.PI / 180) * state.dist;
+        var vh = 2 * Math.tan((camera.fov / 2) * Math.PI / 180) * 5.2;
         var vw = vh * camera.aspect;
         var scale = Math.min(
           (vw * 0.78) / Math.max(size.x, size.z, 0.001),
@@ -122,8 +138,15 @@
         scale *= 0.85;
         model.scale.setScalar(scale);
         model.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-        root.add(model);
+        renderDirty = true;
+      }
 
+      function fitAndShow(gltf) {
+        var model = gltf.scene;
+        var box = new THREE.Box3().setFromObject(model);
+        modelFit = { model:model, size:box.getSize(new THREE.Vector3()), center:box.getCenter(new THREE.Vector3()) };
+        applyModelFit();
+        root.add(model);
         loading.classList.add('hide');
         setTimeout(function () { loading.style.display = 'none'; }, 600);
       }
@@ -226,8 +249,10 @@
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        applyModelFit();renderDirty=true;
       }
       window.addEventListener('resize', resize);
+      new ResizeObserver(resize).observe(stage);
       resize();
 
       function animate() {
@@ -239,7 +264,9 @@
         root.rotation.set(state.rotX, state.rotY, 0);
         camera.position.z = state.dist;
         camera.lookAt(0, 0.1, 0);
-        renderer.render(scene, camera);
+        if (renderDirty || Math.abs(state.rotX-lastView[0])>.0001 || Math.abs(state.rotY-lastView[1])>.0001 || Math.abs(state.dist-lastView[2])>.0001) {
+          renderer.render(scene,camera);lastView=[state.rotX,state.rotY,state.dist];renderDirty=false;
+        }
       }
       animate();
     })();
