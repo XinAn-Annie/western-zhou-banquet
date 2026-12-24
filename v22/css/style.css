@@ -7,7 +7,32 @@ body {
   -webkit-font-smoothing: antialiased;
   user-select: none;
 }
-#scene { display: block; width: 100vw; height: 100vh; outline: none; touch-action: none; cursor: grab; }
+#scene { display: block; width: 100vw; height: 100vh; outline: none; touch-action: none; cursor: default; }
+
+#guided-tour {
+  position: fixed; left: 22px; top: 22px; z-index: 7; width: min(270px, calc(100vw - 32px));
+  padding: 14px 16px 12px; border: 1px solid rgba(217,176,110,.38); border-radius: 8px;
+  background: rgba(24,15,11,.76); color: var(--text); backdrop-filter: blur(10px);
+  box-shadow: 0 10px 28px rgba(0,0,0,.2);
+}
+#guided-tour .tour-eyebrow { color: var(--gold); font-size: 10px; letter-spacing: .16em; }
+#guided-tour .tour-eyebrow span { margin-left: 6px; color: rgba(244,236,225,.48); font: 10px Georgia,serif; letter-spacing: .12em; }
+#guided-tour .tour-stop { min-height: 42px; margin: 10px 0 8px; }
+#guided-tour .tour-stop strong, #guided-tour .tour-stop small { display: block; }
+#guided-tour .tour-stop strong { font-size: 17px; font-weight: 500; letter-spacing: .08em; }
+#guided-tour .tour-stop small { margin-top: 3px; color: rgba(244,236,225,.64); font: 11px Georgia,serif; letter-spacing: .04em; }
+#guided-tour .tour-progress { height: 2px; overflow: hidden; background: rgba(217,176,110,.18); }
+#guided-tour .tour-progress span { display: block; height: 100%; background: var(--gold); transition: width .35s ease; }
+#guided-tour .tour-controls { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; margin-top: 11px; }
+#guided-tour button {
+  display: grid; justify-items: center; gap: 1px; padding: 2px 0; border: 0; background: transparent;
+  color: var(--gold); font: 24px/1 Georgia,serif; cursor: pointer;
+}
+#guided-tour button small { font: 10px/1.2 "PingFang SC","Microsoft YaHei",sans-serif; }
+#guided-tour button:disabled { opacity: .3; cursor: default; }
+#guided-tour button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
+#guided-tour .tour-instruction { color: rgba(244,236,225,.76); text-align: center; font-size: 11px; line-height: 1.5; }
+#guided-tour .tour-instruction span { color: rgba(244,236,225,.5); font: 10px Georgia,serif; }
 
 #hint {
   position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 8;
@@ -17,6 +42,13 @@ body {
   backdrop-filter: blur(6px); transition: opacity .6s; pointer-events: none;
 }
 #hint.hidden { opacity: 0; }
+
+@media (max-width: 520px) {
+  #guided-tour { top: 12px; left: 12px; padding: 11px 12px 9px; width: min(242px, calc(100vw - 24px)); }
+  #guided-tour .tour-stop { min-height: 37px; margin: 7px 0; }
+  #guided-tour .tour-stop strong { font-size: 15px; }
+  #hint { max-width: calc(100vw - 24px); white-space: normal; text-align: center; }
+}
 
 #loading {
   position: fixed; inset: 0; z-index: 10;

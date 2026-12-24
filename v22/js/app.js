@@ -23,6 +23,7 @@ import { installBanquetWallVideos } from './banquet-wall-videos.js?v=1';
 import { GLTFLoader } from '../vendor/three/GLTFLoader.js?v=21';
 import { EXRLoader } from '../vendor/three/EXRLoader.js?v=21';
 import { RectAreaLightUniformsLib } from '../vendor/three/RectAreaLightUniformsLib.js?v=21';
+import { installGuidedTour } from './guided-tour.js?v=1';
 
 RectAreaLightUniformsLib.init();
 
@@ -157,7 +158,7 @@ camera.rotation.order = 'YXZ';
 // window.__showroomBuild, so it is obvious whether a browser is running a stale
 // cached renderer (the cause of "textures disappeared" reports on the user's
 // machine while a fresh load looked fine).
-const BUILD = 'v22.2-cinema';
+const BUILD = 'v25.0-guided-tour';
 
 // v17: the formal model extends the entrance hall to z~63 (two tall glass
 // cases at z=50..52, screens and long cases at z=45..47). The old spawn sat at
@@ -177,6 +178,9 @@ if (params.has('z')) camera.position.z = parseFloat(params.get('z'));
 if (params.has('y')) camera.position.y = parseFloat(params.get('y'));
 let yaw = params.has('yaw') ? parseFloat(params.get('yaw')) : 0;
 let pitch = params.has('pitch') ? parseFloat(params.get('pitch')) : 0;
+camera.rotation.set(pitch, yaw, 0);
+const hasPoseOverride = ['x', 'y', 'z', 'yaw', 'pitch', 'eye'].some((key) => params.has(key));
+const guidedTour = installGuidedTour({ THREE, camera, snapToStart: !hasPoseOverride });
 
 const LIGHT_SCALE = params.has('lights') ? parseFloat(params.get('lights')) : 1.12;
 
@@ -191,89 +195,7 @@ const MAX_AREA_LIGHTS = params.has('maxlights')
   ? parseInt(params.get('maxlights'), 10)
   : (lowPower ? 4 : 8);
 
-// ---------------------------------------------------------------------------
-// Walk controls: desktop drag-to-look + WASD, touch one finger look / two move.
-//
-// Pointer lock was the previous scheme, but it needs a click on the canvas and
-// hides the cursor, so most visitors never discovered it and the view felt
-// stuck. Dragging is self-evident: press the left button anywhere on the scene
-// and slide left/right to turn, up/down to look.
-// ---------------------------------------------------------------------------
-const keys = new Set();
 const clock = new THREE.Clock();
-
-function clampCamera() {
-  camera.position.x = THREE.MathUtils.clamp(camera.position.x, -6.6, 6.6);
-  camera.position.z = THREE.MathUtils.clamp(camera.position.z, -47, 61.5);
-  camera.position.y = EYE_HEIGHT;
-}
-
-const LOOK_SPEED = params.has('sens') ? parseFloat(params.get('sens')) : 0.0042;
-let dragging = false;
-let lastPointer = { x: 0, y: 0 };
-
-canvas.addEventListener('mousedown', (event) => {
-  if (event.button !== 0) return;
-  dragging = true;
-  lastPointer = { x: event.clientX, y: event.clientY };
-  canvas.style.cursor = 'grabbing';
-});
-
-window.addEventListener('mouseup', () => {
-  if (!dragging) return;
-  dragging = false;
-  canvas.style.cursor = 'grab';
-});
-
-window.addEventListener('blur', () => { dragging = false; canvas.style.cursor = 'grab'; });
-
-document.addEventListener('mousemove', (event) => {
-  if (!dragging) return;
-  const dx = event.clientX - lastPointer.x;
-  const dy = event.clientY - lastPointer.y;
-  lastPointer = { x: event.clientX, y: event.clientY };
-  yaw -= dx * LOOK_SPEED;
-  pitch -= dy * LOOK_SPEED * 0.85;
-  pitch = THREE.MathUtils.clamp(pitch, -1.05, 1.05);
-});
-
-document.addEventListener('keydown', (event) => { if (!window.__museumInteractionOpen) keys.add(event.code); });
-document.addEventListener('keyup', (event) => keys.delete(event.code));
-
-const touches = new Map();
-let moveVector = { forward: 0, strafe: 0 };
-
-canvas.addEventListener('touchstart', (event) => {
-  for (const touch of event.changedTouches) {
-    touches.set(touch.identifier, { x: touch.clientX, y: touch.clientY });
-  }
-}, { passive: true });
-
-canvas.addEventListener('touchmove', (event) => {
-  for (const touch of event.changedTouches) {
-    const previous = touches.get(touch.identifier);
-    if (!previous) continue;
-    const dx = touch.clientX - previous.x;
-    const dy = touch.clientY - previous.y;
-    touches.set(touch.identifier, { x: touch.clientX, y: touch.clientY });
-    if (touches.size === 1) {
-      yaw -= dx * 0.005;
-      pitch -= dy * 0.005;
-      pitch = THREE.MathUtils.clamp(pitch, -1.1, 1.1);
-    } else {
-      moveVector.forward = THREE.MathUtils.clamp(moveVector.forward - dy * 0.06, -1, 1);
-      moveVector.strafe = THREE.MathUtils.clamp(moveVector.strafe + dx * 0.06, -1, 1);
-    }
-  }
-  event.preventDefault();
-}, { passive: false });
-
-function endTouch(event) {
-  for (const touch of event.changedTouches) touches.delete(touch.identifier);
-  if (touches.size < 2) moveVector = { forward: 0, strafe: 0 };
-}
-canvas.addEventListener('touchend', endTouch);
-canvas.addEventListener('touchcancel', endTouch);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -904,26 +826,7 @@ function adaptQuality(dt) {
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.05);
-
-  let forward = 0;
-  let strafe = 0;
-  if (keys.has('KeyW') || keys.has('ArrowUp')) forward += 1;
-  if (keys.has('KeyS') || keys.has('ArrowDown')) forward -= 1;
-  if (keys.has('KeyD') || keys.has('ArrowRight')) strafe += 1;
-  if (keys.has('KeyA') || keys.has('ArrowLeft')) strafe -= 1;
-  forward += moveVector.forward;
-  strafe += moveVector.strafe;
-
-  if (!window.__museumInteractionOpen && (forward || strafe)) {
-    const speed = (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 13 : 7) * dt;
-    const length = Math.hypot(forward, strafe) || 1;
-    forward /= length;
-    strafe /= length;
-    camera.position.x += (-Math.sin(yaw) * forward + Math.cos(yaw) * strafe) * speed;
-    camera.position.z += (-Math.cos(yaw) * forward - Math.sin(yaw) * strafe) * speed;
-    clampCamera();
-  }
-  camera.rotation.set(pitch, yaw, 0);
+  guidedTour.update(dt);
   updateCurvedCinema();
   updateBanquetWalls();
   renderer.render(scene, camera);
@@ -995,7 +898,7 @@ async function boot() {
 
   const hintEl = document.getElementById('hint');
   if (hintEl) {
-    if (isTouch) hintEl.textContent = '单指拖动环视 · 双指滑动前进 / 后退';
+    hintEl.textContent = '滚轮向前沿动线导览 · 向后滚动返回';
     setTimeout(() => hintEl.classList.add('hidden'), 9000);
     canvas.addEventListener('mousedown', () => hintEl.classList.add('hidden'), { once: true });
     canvas.addEventListener('touchstart', () => hintEl.classList.add('hidden'), { once: true });
@@ -1007,7 +910,6 @@ async function boot() {
   window.__showroomBuild = BUILD;
   console.info('[展厅] build', BUILD, '· eye', EYE_HEIGHT, '· lights', lights.length, '· pr', renderer.getPixelRatio(), '· 沙盘降低', TABLE_DROP, 'm /', stats.sandDrop || 0, '块');
   window.__showroomReady = true;
-  window.addEventListener('museum:interaction-open', () => { keys.clear(); dragging = false; moveVector.forward = 0; moveVector.strafe = 0; });
   window.dispatchEvent(new Event('museum:ready'));
   if (params.has('debug')) showDebugPanel();
 }
